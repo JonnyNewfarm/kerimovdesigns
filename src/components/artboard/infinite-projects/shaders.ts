@@ -36,13 +36,18 @@ export const VERTEX_SHADER = `
       0.85 + 0.15 * cos((uv.y - 0.5) * PI);
 
     // Reduce Z-axis deformation during closing only.
-    float closingDepthStrength = 0.7;
+  float openingDepthStrength = 0.75;
+float closingDepthStrength = 0.525;
 
-    float edgeDepthStrength =
-      uEdgeBend < 0.0 ? closingDepthStrength : 1.0;
+float edgeDepthStrength =
+  uEdgeBend < 0.0
+    ? closingDepthStrength
+    : openingDepthStrength;
 
-    float transitionDepthStrength =
-      uTransitionBend < 0.0 ? closingDepthStrength : 1.0;
+float transitionDepthStrength =
+  uTransitionBend < 0.0
+    ? closingDepthStrength
+    : openingDepthStrength;
 
     p.z += uEdgeBend *
       (edge * 0.56 + side * edge * 0.17) *

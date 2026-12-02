@@ -236,9 +236,8 @@ export default function ProjectDetailsInfo({
                 top-[7%]
                 z-30
                 flex
+                flex-col
                 max-w-[75%]
-                flex-wrap
-                items-center
                 gap-x-4
                 gap-y-1
                 md:left-[3.5%]
@@ -283,8 +282,8 @@ export default function ProjectDetailsInfo({
                 uppercase
                 leading-[1.4]
                 tracking-[0.16em]
-                text-[#e7e3dd]/80
-                md:text-[10px]
+                text-[#e7e3dd]
+                md:text-[13px]
               "
             >
               Scroll
@@ -323,7 +322,7 @@ export default function ProjectDetailsInfo({
                   leading-[1.08]
                   tracking-[-0.012em]
                   text-[#e7e3dd]
-                  md:text-[clamp(22px,1.45vw,27px)]
+                  md:text-[clamp(22px,1.6vw,27px)]
                 "
               >
                 <RevealText

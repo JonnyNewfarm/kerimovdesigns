@@ -132,19 +132,22 @@ export default function ServicesFooter() {
           </Link>
         </nav>
 
-        {/* COPYRIGHT — BOTTOM LEFT */}
+        {/* LOCATION & COPYRIGHT — BOTTOM LEFT */}
         <div
           className="
             order-3
+            flex
             min-w-0
+            flex-col
+            items-start
             self-end
 
             lg:order-1
           "
         >
-          <p className="text-[12px] leading-[1.3] sm:text-[16px]">
-            © {new Date().getFullYear()} Rustam Kerimov
-          </p>
+          <p>Oslo, Norway</p>
+
+          <p>© {new Date().getFullYear()} Rustam Kerimov</p>
         </div>
 
         {/* CREDITS — BOTTOM RIGHT */}
@@ -154,6 +157,7 @@ export default function ServicesFooter() {
             min-w-0
             self-end
             text-right
+
             lg:justify-self-end
           "
         >

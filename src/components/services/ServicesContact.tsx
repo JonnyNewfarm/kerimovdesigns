@@ -45,29 +45,25 @@ export default function ServicesContact() {
     <section
       className="
         mx-auto
-        grid
+        flex
         min-h-[75svh]
         w-full
         max-w-[1700px]
-        grid-cols-1
-        items-center
+        flex-col
+        items-start
+        justify-center
         px-5
         py-28
 
-        md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]
-        md:gap-x-10
         md:px-8
-
-        lg:grid-cols-[340px_minmax(0,1fr)]
-        lg:gap-x-20
         lg:px-10
       "
     >
-      <div className="min-w-0 md:col-start-2">
+      <div className="w-full min-w-0">
         <p
           className="
             max-w-[950px]
-            text-[clamp(32px,4.2vw,68px)]
+            text-[clamp(32px,3vw,68px)]
             font-normal
             leading-[1.14]
             tracking-normal
@@ -97,7 +93,7 @@ export default function ServicesContact() {
           <span
             className="
               max-w-full
-              text-[clamp(24px,2.8vw,46px)]
+              text-[clamp(24px,2vw,46px)]
               font-normal
               leading-[1.15]
               tracking-normal

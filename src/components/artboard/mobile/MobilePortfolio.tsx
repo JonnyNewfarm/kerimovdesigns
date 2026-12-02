@@ -232,12 +232,13 @@ function MobileFooter() {
     }, 2200);
   };
 
-  const linkClass = "transition-opacity duration-300 hover:opacity-50";
+  const linkClass = "w-fit transition-opacity duration-300 hover:opacity-50";
 
   return (
     <footer
       className="
         grid
+        w-full
         grid-cols-2
         items-start
         gap-x-5
@@ -245,9 +246,10 @@ function MobileFooter() {
         pb-8
         pt-16
         text-[15px]
-        font-medium
         leading-[1.3]
         tracking-[-0.025em]
+
+        sm:text-[16px]
       "
     >
       {/* CONNECT — TOP LEFT */}
@@ -299,11 +301,19 @@ function MobileFooter() {
         </a>
       </nav>
 
-      {/* COPYRIGHT — BOTTOM LEFT */}
-      <div className="min-w-0 self-end">
-        <p className="text-[12px] leading-[1.3]">
-          © {new Date().getFullYear()} Rustam Kerimov
-        </p>
+      {/* LOCATION & COPYRIGHT — BOTTOM LEFT */}
+      <div
+        className="
+          flex
+          min-w-0
+          flex-col
+          items-start
+          self-end
+        "
+      >
+        <p>Oslo, Norway</p>
+
+        <p>© {new Date().getFullYear()} Rustam Kerimov</p>
       </div>
 
       {/* CREDITS — BOTTOM RIGHT */}
@@ -330,38 +340,65 @@ function ProjectGrid({
   projects: InfiniteProject[];
   navigate: (path: string) => void;
 }) {
+  const reducedMotion = useReducedMotion() ?? false;
+
   return (
     <section aria-labelledby="mobile-selected-work" className="pb-16">
       <h2
         id="mobile-selected-work"
-        className="mb-5 font-bueno text-[16px] font-bold  leading-none tracking-[-0.025em]"
+        className="mb-5 text-[16px] font-medium leading-none tracking-[-0.025em]"
       >
         Selected Work
       </h2>
 
       <div className="grid grid-cols-2 items-start gap-x-3 gap-y-8">
-        {projects.map((project) => (
-          <MobileLink
+        {projects.map((project, index) => (
+          <motion.div
             key={String(project.id)}
-            href={`/project/${encodeURIComponent(String(project.id))}`}
-            navigate={navigate}
-            ariaLabel={`View ${project.title}`}
-            className="group block min-w-0 outline-offset-4"
+            className="min-w-0"
+            initial={
+              reducedMotion
+                ? false
+                : {
+                    opacity: 0,
+                    y: 24,
+                  }
+            }
+            whileInView={{
+              opacity: 1,
+              y: 0,
+            }}
+            viewport={{
+              once: true,
+              amount: 0.15,
+            }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.9,
+              delay: reducedMotion ? 0 : (index % 2) * 0.12,
+              ease,
+            }}
           >
-            <div className="relative w-full overflow-hidden">
-              <img
-                src={project.src}
-                alt={project.title}
-                className="block h-auto w-full"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <MobileLink
+              href={`/project/${encodeURIComponent(String(project.id))}`}
+              navigate={navigate}
+              ariaLabel={`View ${project.title}`}
+              className="group block min-w-0 outline-offset-4"
+            >
+              <div className="relative w-full overflow-hidden">
+                <img
+                  src={project.src}
+                  alt={project.title}
+                  className="block h-auto w-full"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
 
-            <h3 className="mt-2.5 font-bueno text-[12px] font-medium uppercase leading-[1.25] sm:text-[14px]">
-              {project.title}
-            </h3>
-          </MobileLink>
+              <h3 className="mt-2.5 font-bueno text-[12px] font-medium uppercase leading-[1.25] sm:text-[14px]">
+                {project.title}
+              </h3>
+            </MobileLink>
+          </motion.div>
         ))}
       </div>
     </section>
@@ -377,47 +414,38 @@ function MobileHome({
 }) {
   return (
     <>
-      <section className="pt-5 sm:pt-15">
+      <section
+        className="
+          flex
+min-h-[calc(55svh-72px)]          flex-col
+          justify-center
+          pb-10
+        "
+      >
         <h1
           className="
-            mt-10
-            w-full
-            text-[clamp(26px,6.4vw,32px)]
-            font-medium
-            leading-[1.25]
-            tracking-[-0.02em]
+            text-[clamp(28px,7.2vw,39px)]
+            leading-[1.15]
+            tracking-[-0.035em]
           "
         >
           <RevealText
-            text="Graphic Designer Crafting Visual Identities, Typography and Motion."
-            delay={0.12}
-            stagger={0.045}
+            text="Creative Direction"
+            delay={0.2}
+            stagger={0.06}
+            className="font-medium"
+          />
+
+          <RevealText
+            text="Portfolio (2024—2026)"
+            delay={0.35}
+            stagger={0.06}
+            className="font-bold"
           />
         </h1>
-
-        <p
-          className="
-            mt-7
-            w-full
-            max-w-[420px]
-            text-[clamp(18px,4.2vw,20px)]
-            font-medium
-            leading-[1.45]
-            tracking-[-0.01em]
-            text-[#e7e3dd]/80
-          "
-        >
-          <RevealText
-            text="Explore my selected work below. Always open to new projects, ideas and creative collaborations."
-            delay={0.3}
-            stagger={0.025}
-          />
-        </p>
       </section>
 
-      <div className="mt-14 sm:mt-16">
-        <ProjectGrid projects={projects} navigate={navigate} />
-      </div>
+      <ProjectGrid projects={projects} navigate={navigate} />
     </>
   );
 }
