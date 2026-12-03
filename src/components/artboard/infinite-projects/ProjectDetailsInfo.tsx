@@ -236,7 +236,7 @@ export default function ProjectDetailsInfo({
                 top-[7%]
                 z-30
                 flex
-                flex-col
+                
                 max-w-[75%]
                 gap-x-4
                 gap-y-1
@@ -246,7 +246,7 @@ export default function ProjectDetailsInfo({
             >
               {project.type?.trim() && (
                 <InlineInfoField
-                  label="Year:"
+                  label="Year -"
                   value={project.type.trim()}
                   reducedMotion={reducedMotion}
                 />
@@ -254,7 +254,7 @@ export default function ProjectDetailsInfo({
 
               {project.tools?.trim() && (
                 <InlineInfoField
-                  label="Tools:"
+                  label="Tools -"
                   value={project.tools.trim().replace(/\s+/g, " ")}
                   reducedMotion={reducedMotion}
                 />
@@ -279,11 +279,10 @@ export default function ProjectDetailsInfo({
               className="
                 text-[9px]
                 font-medium
-                uppercase
                 leading-[1.4]
                 tracking-[0.16em]
                 text-[#e7e3dd]
-                md:text-[13px]
+                md:text-[16px]
               "
             >
               Scroll
