@@ -32,7 +32,7 @@ export default function ServicesFooter() {
 
       timerRef.current = setTimeout(() => {
         setCopied(false);
-      }, 2000);
+      }, 2200);
     } catch {
       window.location.href = `mailto:${EMAIL}`;
     }
@@ -40,27 +40,24 @@ export default function ServicesFooter() {
 
   const linkClass = "w-fit transition-opacity duration-300 hover:opacity-50";
 
+  const year = new Date().getFullYear();
+
   return (
     <footer className="w-full bg-dark text-color">
       <div
         className="
           mx-auto
-          grid
-          w-full
+          grid w-full
           max-w-[1700px]
           grid-cols-2
           items-start
-          gap-x-5
-          gap-y-16
-          px-5
-          pb-8
-          pt-16
-          text-[15px]
-          leading-[1.3]
+          gap-x-3
+          px-4
+          pt-16 pb-5
+          font-medium
+          text-[clamp(19px,5.6vw,24px)]
+          leading-[1.2]
           tracking-[-0.025em]
-
-          sm:px-8
-          sm:text-[16px]
 
           lg:grid-cols-4
           lg:items-end
@@ -68,18 +65,21 @@ export default function ServicesFooter() {
           lg:px-10
           lg:pb-10
           lg:pt-12
+          lg:text-[19px]
+          lg:font-normal
+          lg:leading-[1.3]
         "
       >
-        {/* CONNECT — TOP LEFT MOBILE */}
+        {/* SOCIALS */}
+
         <div
           className="
             order-1
-            flex
-            min-w-0
-            flex-col
+            flex min-w-0 flex-col
             items-start
-
+            gap-2
             lg:order-2
+            lg:gap-0
           "
         >
           <button
@@ -87,7 +87,7 @@ export default function ServicesFooter() {
             onClick={copyEmail}
             className={`${linkClass} cursor-pointer text-left`}
           >
-            {copied ? "Copied!" : "Copy Email"}
+            <span aria-live="polite">{copied ? "Copied!" : "Copy email"}</span>
           </button>
 
           <a
@@ -109,18 +109,17 @@ export default function ServicesFooter() {
           </a>
         </div>
 
-        {/* NAVIGATION — TOP RIGHT MOBILE */}
+        {/* NAVIGATION */}
+
         <nav
           aria-label="Footer navigation"
           className="
             order-2
-            flex
-            min-w-0
-            flex-col
-            items-end
-
+            flex min-w-0 flex-col
+            items-start
+            gap-2
             lg:order-3
-            lg:items-start
+            lg:gap-0
           "
         >
           <Link href="/" className={linkClass}>
@@ -132,32 +131,59 @@ export default function ServicesFooter() {
           </Link>
         </nav>
 
-        {/* LOCATION & COPYRIGHT — BOTTOM LEFT */}
+        {/* BOTTOM FOOTER — MOBILE */}
+
         <div
           className="
             order-3
-            flex
+            col-span-2
+            mt-[clamp(120px,40vw,180px)]
+            flex flex-col
+            items-start
+            gap-4
+            lg:hidden
+          "
+        >
+          <a
+            href="https://www.jonasnygaard.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${linkClass} text-[15px] font-medium`}
+          >
+            Design &amp; dev - Jonas Nygaard
+          </a>
+
+          <p>© {year} Rustam Kerimov</p>
+        </div>
+
+        {/* LOCATION & COPYRIGHT — DESKTOP */}
+
+        <div
+          className="
+            hidden
             min-w-0
             flex-col
             items-start
             self-end
-
             lg:order-1
+            lg:flex
           "
         >
           <p>Oslo, Norway</p>
 
-          <p>© {new Date().getFullYear()} Rustam Kerimov</p>
+          <p>© {year} Rustam Kerimov</p>
         </div>
 
-        {/* CREDITS — BOTTOM RIGHT */}
+        {/* CREDITS — DESKTOP */}
+
         <div
           className="
-            order-4
+            hidden
             min-w-0
             self-end
             text-right
-
+            lg:order-4
+            lg:block
             lg:justify-self-end
           "
         >

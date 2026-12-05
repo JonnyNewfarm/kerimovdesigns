@@ -237,97 +237,88 @@ function MobileFooter() {
   return (
     <footer
       className="
-        grid
-        w-full
-        grid-cols-2
-        items-start
-        gap-x-5
-        gap-y-16
-        pb-8
-        pt-16
-        text-[15px]
-        leading-[1.3]
+        flex w-full flex-col
+        pt-16 pb-5
+        font-medium
+        text-[clamp(19px,5.6vw,24px)]
+        leading-[1.2]
         tracking-[-0.025em]
-
-        sm:text-[16px]
       "
     >
-      {/* CONNECT — TOP LEFT */}
-      <div className="flex min-w-0 flex-col items-start">
-        <button
-          type="button"
-          onClick={copyEmail}
-          className={`${linkClass} cursor-pointer text-left`}
-        >
-          <span aria-live="polite">
-            {copyStatus === "copied"
-              ? "Copied!"
-              : copyStatus === "error"
-                ? "Copy failed"
-                : "Copy Email"}
-          </span>
-        </button>
+      {/* NAVIGATION */}
 
-        <a
-          href={LINKEDIN_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={linkClass}
-        >
-          LinkedIn
-        </a>
+      <div className="grid grid-cols-2 items-start gap-x-3">
+        {/* SOCIALS — LEFT */}
 
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={linkClass}
+        <div className="flex flex-col items-start gap-2">
+          <button
+            type="button"
+            onClick={copyEmail}
+            className={`${linkClass} cursor-pointer text-left`}
+          >
+            <span aria-live="polite">
+              {copyStatus === "copied"
+                ? "Copied!"
+                : copyStatus === "error"
+                  ? "Copy failed"
+                  : "Copy email"}
+            </span>
+          </button>
+
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
+            LinkedIn
+          </a>
+
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
+            Instagram
+          </a>
+        </div>
+
+        {/* NAVIGATION — RIGHT */}
+
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-col items-start gap-2"
         >
-          Instagram
-        </a>
+          <a href="/" className={linkClass}>
+            Home
+          </a>
+
+          <a href="/services" className={linkClass}>
+            Services
+          </a>
+        </nav>
       </div>
 
-      {/* NAVIGATION — TOP RIGHT */}
-      <nav
-        aria-label="Footer navigation"
-        className="flex min-w-0 flex-col items-end"
-      >
-        <a href="/" className={linkClass}>
-          Home
-        </a>
+      {/* BOTTOM FOOTER */}
 
-        <a href="/services" className={linkClass}>
-          Services
-        </a>
-      </nav>
-
-      {/* LOCATION & COPYRIGHT — BOTTOM LEFT */}
       <div
         className="
-          flex
-          min-w-0
-          flex-col
-          items-start
-          self-end
+          mt-[clamp(120px,40vw,180px)]
+          flex flex-col items-start
+          gap-4
         "
       >
-        <p>Oslo, Norway</p>
-
-        <p>© {new Date().getFullYear()} Rustam Kerimov</p>
-      </div>
-
-      {/* CREDITS — BOTTOM RIGHT */}
-      <div className="min-w-0 self-end text-right">
-        <p>Design &amp; Dev:</p>
-
         <a
           href="https://www.jonasnygaard.com"
           target="_blank"
           rel="noopener noreferrer"
-          className={linkClass}
+          className={`${linkClass} text-[15px] font-medium`}
         >
-          Jonas Nygaard
+          Design &amp; dev - Jonas Nygaard
         </a>
+
+        <p>© {new Date().getFullYear()} Rustam Kerimov</p>
       </div>
     </footer>
   );
@@ -344,7 +335,8 @@ function ProjectGrid({
 
   return (
     <section aria-label="Selected work" className="pb-16">
-      <div className="grid grid-cols-2 items-start gap-x-7 gap-y-8">
+      <div className="grid grid-cols-2 items-start gap-x-4 gap-y-8">
+        {" "}
         {projects.map((project, index) => (
           <motion.div
             key={String(project.id)}
@@ -473,7 +465,7 @@ function MobileHome({
               transition={transition(0.5)}
               className="
                 text-right font-normal whitespace-nowrap
-                text-[clamp(30px,11.8vw,58px)]
+                text-[clamp(30px,4.8vw,58px)]
                 leading-[1.05] tracking-[-0.035em]
               "
             >
