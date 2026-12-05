@@ -491,22 +491,21 @@ function MobileHome({
 function MobileProject({ project }: { project: InfiniteProject }) {
   const images = mediaForProject(project);
 
-  const tags = project.tags?.filter((tag) => tag.trim()) ?? [];
-
   return (
-    <article className="pb-16 pt-14">
-      <header className="mb-10">
-        <h1 className="max-w-[580px] font-bueno text-[clamp(31px,8vw,54px)] font-bold uppercase leading-[1.02] tracking-[-0.035em]">
+    <article className="pb-16 pt-[clamp(72px,21.5vw,96px)]">
+      <header className="mb-5">
+        <h1
+          className="
+            font-bueno font-bold uppercase
+            text-[clamp(22px,6vw,30px)]
+            leading-none tracking-[-0.025em]
+          "
+        >
           <RevealText text={project.title} delay={0.08} stagger={0.05} />
         </h1>
-
-        {tags.length > 0 && (
-          <p className="mt-5 font-sans text-[10px] font-medium uppercase leading-[1.6] tracking-[0.1em] text-[#e7e3dd]/90">
-            {tags.join(" / ")}
-          </p>
-        )}
       </header>
 
+      {/* PROJECT MEDIA */}
       <div className="space-y-3">
         {images.map((src, index) => (
           <img
@@ -535,42 +534,53 @@ function MobileProject({ project }: { project: InfiniteProject }) {
         )}
       </div>
 
+      {/* DESCRIPTION & PROJECT INFORMATION */}
       {(project.description?.trim() ||
         project.type?.trim() ||
         project.tools?.trim()) && (
-        <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-9 border-t border-[#e7e3dd]/20 pt-7">
+        <div className="mt-12 text-[#e7e3dd]">
           {project.description?.trim() && (
-            <div className="col-span-2">
-              <p className="mb-3  text-[12px]  tracking-[0.14em] text-[#e7e3dd]">
-                About the project
-              </p>
-
-              <p className="whitespace-pre-line  text-[19px] leading-[1.45] text-[#e7e3dd]">
-                {project.description}
-              </p>
-            </div>
+            <p
+              className="
+                whitespace-pre-line
+                font-medium
+                text-[clamp(20px,5.7vw,28px)]
+                leading-[1.08]
+                tracking-[-0.025em]
+              "
+            >
+              {project.description}
+            </p>
           )}
 
-          {project.type?.trim() && (
-            <div>
-              <p className="mb-2 font-sans text-[10px]  tracking-[0.14em] text-[#e7e3dd]/90">
-                Year:
-              </p>
+          {(project.type?.trim() || project.tools?.trim()) && (
+            <dl
+              className={`
+                flex flex-col gap-7
+                font-medium uppercase
+                text-[clamp(20px,5.7vw,28px)]
+                leading-[1.1] tracking-[-0.025em]
+                ${project.description?.trim() ? "mt-12" : ""}
+              `}
+            >
+              {project.type?.trim() && (
+                <div className="flex items-baseline justify-between gap-5">
+                  <dt>Year</dt>
+                  <dd className="min-w-0 text-right font-bold break-words">
+                    {project.type}
+                  </dd>
+                </div>
+              )}
 
-              <p className="font-bueno text-[16px]">{project.type}</p>
-            </div>
-          )}
-
-          {project.tools?.trim() && (
-            <div>
-              <p className="mb-2 font-sans text-[10px]  tracking-[0.14em] text-[#e7e3dd]/90">
-                Tools:
-              </p>
-
-              <p className="whitespace-pre-line font-bueno text-[16px] leading-[1.4]">
-                {project.tools}
-              </p>
-            </div>
+              {project.tools?.trim() && (
+                <div className="flex items-baseline justify-between gap-5">
+                  <dt>Tools</dt>
+                  <dd className="min-w-0 whitespace-pre-line text-right font-bold break-words">
+                    {project.tools}
+                  </dd>
+                </div>
+              )}
+            </dl>
           )}
         </div>
       )}
