@@ -343,15 +343,8 @@ function ProjectGrid({
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
-    <section aria-labelledby="mobile-selected-work" className="pb-16">
-      <h2
-        id="mobile-selected-work"
-        className="mb-5 text-[16px] font-medium leading-none tracking-[-0.025em]"
-      >
-        Selected Work
-      </h2>
-
-      <div className="grid grid-cols-2 items-start gap-x-3 gap-y-8">
+    <section aria-label="Selected work" className="pb-16">
+      <div className="grid grid-cols-2 items-start gap-x-7 gap-y-8">
         {projects.map((project, index) => (
           <motion.div
             key={String(project.id)}
@@ -394,7 +387,7 @@ function ProjectGrid({
                 />
               </div>
 
-              <h3 className="mt-2.5 font-bueno text-[12px] font-medium uppercase leading-[1.25] sm:text-[14px]">
+              <h3 className="mt-1.5 text-[10px] font-medium uppercase leading-[1.25] sm:text-[12px]">
                 {project.title}
               </h3>
             </MobileLink>
@@ -412,37 +405,82 @@ function MobileHome({
   projects: InfiniteProject[];
   navigate: (path: string) => void;
 }) {
+  const reducedMotion = useReducedMotion() ?? false;
+
+  const initial = reducedMotion ? false : { y: "105%", opacity: 0 };
+  const animate = { y: "0%", opacity: 1 };
+
+  function transition(delay: number) {
+    return {
+      duration: reducedMotion ? 0 : 1.05,
+      delay: reducedMotion ? 0 : delay,
+      ease,
+    };
+  }
+
   return (
     <>
       <section
         className="
-          flex
-min-h-[calc(55svh-72px)]          flex-col
-          justify-center
-          pb-10
+          flex min-h-[calc(70svh_-_72px)]
+          flex-col items-start
+          pt-[max(32px,calc(26svh_-_72px))]
+          pb-4
         "
       >
         <h1
           className="
-            text-[clamp(28px,7.2vw,39px)]
-            leading-[1.15]
+            font-black uppercase
+            text-[clamp(36px,14.5vw,72px)]
+            leading-[1.1]
             tracking-[-0.035em]
           "
         >
-          <RevealText
-            text="Creative Direction"
-            delay={0.2}
-            stagger={0.06}
-            className="font-medium"
-          />
+          <span className="block overflow-hidden">
+            <motion.span
+              initial={initial}
+              animate={animate}
+              transition={transition(0.2)}
+              className="flex items-start whitespace-nowrap"
+            >
+              <span>Kerimov</span>
+              <span
+                aria-hidden="true"
+                className="ml-[0.35em] mt-[0.28em] text-[0.32em] leading-none tracking-normal"
+              >
+                TM
+              </span>
+            </motion.span>
+          </span>
 
-          <RevealText
-            text="Portfolio (2024—2026)"
-            delay={0.35}
-            stagger={0.06}
-            className="font-bold"
-          />
+          <span className="block overflow-hidden">
+            <motion.span
+              initial={initial}
+              animate={animate}
+              transition={transition(0.35)}
+              className="block"
+            >
+              Designs
+            </motion.span>
+          </span>
         </h1>
+
+        <div className="mt-auto w-full pt-8">
+          <div className="overflow-hidden">
+            <motion.p
+              initial={initial}
+              animate={animate}
+              transition={transition(0.5)}
+              className="
+                text-right font-normal whitespace-nowrap
+                text-[clamp(30px,11.8vw,58px)]
+                leading-[1.05] tracking-[-0.035em]
+              "
+            >
+              2024 - 2026
+            </motion.p>
+          </div>
+        </div>
       </section>
 
       <ProjectGrid projects={projects} navigate={navigate} />
@@ -706,8 +744,10 @@ export default function MobilePortfolio({ projects }: Props) {
         text-[#e7e3dd]
       "
     >
-      <div className={`w-full px-[5%] ${isAbout ? "pt-0" : "pt-[72px]"}`}>
-        <main key={path}>
+      <div
+        className={`w-full ${isHome ? "px-0" : "px-[5%]"} ${isAbout ? "pt-0" : "pt-[72px]"}`}
+      >
+        <main key={path} className={isHome ? "px-4" : undefined}>
           {isHome ? (
             <MobileHome projects={projects} navigate={navigate} />
           ) : isAbout ? (
@@ -731,7 +771,13 @@ export default function MobilePortfolio({ projects }: Props) {
           )}
         </main>
 
-        <MobileFooter />
+        {isHome ? (
+          <div className="px-[5%]">
+            <MobileFooter />
+          </div>
+        ) : (
+          <MobileFooter />
+        )}
       </div>
     </div>
   );
