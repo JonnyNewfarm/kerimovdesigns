@@ -52,7 +52,9 @@ const reducedVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.5 },
+    transition: {
+      duration: 0.5,
+    },
   },
 };
 
@@ -72,53 +74,121 @@ export default function HeroIntro({ visible }: Props) {
           variants={containerVariants}
           className="
             pointer-events-none
-            absolute
-            inset-0
+            absolute inset-0
             z-[20]
-            flex
-            items-center
-            justify-start
             text-color
           "
         >
           <div
             className="
-              ml-[5%]
-              flex
+              relative
+              flex h-full w-full
               flex-col
               items-start
+              justify-center
+              px-[5%]
               text-left
-              lg:ml-[3.1%]
+              md:grid
+              md:grid-cols-[minmax(0,1fr)_auto]
+              md:grid-rows-[50%_50%]
+              md:items-start
+              md:px-[1.8%]
             "
           >
-            <div className="overflow-hidden">
+            {/* MAIN TITLE */}
+
+            <div
+              className="
+                flex flex-col
+                items-start
+                md:col-start-1
+                md:row-start-1
+                md:self-end
+              "
+            >
+              {/* CREATIVE DIRECTION */}
+
+              <div className="overflow-hidden">
+                <motion.p
+                  variants={variants}
+                  className="
+                    font-normal
+                    uppercase
+                    text-[clamp(15px,1.9vw,32px)]
+                    leading-[1.15]
+                    tracking-normal
+                    will-change-transform
+                  "
+                >
+                  Creative Direction
+                </motion.p>
+              </div>
+
+              {/* KERIMOV DESIGNS */}
+
+              <div
+                className="
+                  mt-1
+                  overflow-hidden
+                  md:mt-[0.3vw]
+                "
+              >
+                <motion.h1
+                  variants={variants}
+                  className="
+                    flex items-start
+                    whitespace-nowrap
+                    font-black
+                    uppercase
+                    text-[clamp(25px,3.5vw,64px)]
+                    leading-none
+                    tracking-[-0.035em]
+                    will-change-transform
+                  "
+                >
+                  <span>KERIMOV DESIGNS</span>
+
+                  <span
+                    aria-hidden="true"
+                    className="
+                      ml-[0.15em]
+                      text-[0.52em]
+                      leading-none
+                      tracking-normal
+                    "
+                  >
+                    TM
+                  </span>
+                </motion.h1>
+              </div>
+            </div>
+
+            {/* YEAR — RIGHT */}
+
+            <div
+              className="
+                mt-6
+                overflow-hidden
+                md:col-start-2
+                md:row-start-1
+                md:mt-0
+                md:self-end
+                md:justify-self-end
+              "
+            >
               <motion.p
                 variants={variants}
                 className="
-                  text-[clamp(19px,2.8vw,36px)]
-                  font-medium
-                  leading-[1.2]
-                  tracking-normal
+                  whitespace-nowrap
+                  font-normal
+                  text-[clamp(20px,3.5vw,64px)]
+                  leading-none
+                  tracking-[-0.035em]
                   will-change-transform
                 "
               >
-                Creative Direction
+                2024 - 2026
               </motion.p>
-            </div>
-
-            <div className="overflow-hidden">
-              <motion.h1
-                variants={variants}
-                className="
-                  text-[clamp(19px,2.8vw,36px)]
-                  font-black
-                  leading-[1.2]
-                  tracking-normal
-                  will-change-transform
-                "
-              >
-                Portfolio (2024–2026)
-              </motion.h1>
             </div>
           </div>
         </motion.div>
