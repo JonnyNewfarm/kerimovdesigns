@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
 import { EMAIL } from "./servicesData";
 
 export default function ServicesContact() {
@@ -45,88 +44,88 @@ export default function ServicesContact() {
     <section
       className="
         mx-auto
-        flex
-        min-h-[75svh]
         w-full
         max-w-[1700px]
-        flex-col
-        items-start
-        justify-center
-        px-5
-        py-28
-
-        md:px-8
-        lg:px-10
+        px-[5%]
+        pt-24
+        pb-32
+        md:px-[1.8%]
+        md:pt-[16vw]
+        md:pb-[20vw]
       "
     >
-      <div className="w-full min-w-0">
-        <p
-          className="
-            max-w-[950px]
-            text-[clamp(32px,3vw,68px)]
-            font-normal
-            leading-[1.14]
-            tracking-normal
-          "
-        >
-          Open for collaborations and new projects. Let's create something
-          together.
-        </p>
+      {/* CONTACT TEXT */}
 
-        <button
-          type="button"
-          onClick={copyEmail}
-          aria-label={`Copy email address ${EMAIL}`}
-          className="
-            group
-            mt-12
-            flex
-            max-w-full
-            cursor-pointer
-            flex-col
-            items-start
-            gap-3
-            text-left
-            md:mt-16
-          "
-        >
-          <span
-            className="
-              max-w-full
-              text-[clamp(24px,2vw,46px)]
-              font-normal
-              leading-[1.15]
-              tracking-normal
-              transition-opacity
-              duration-300
-              group-hover:opacity-55
-              group-focus-visible:opacity-55
-            "
-            style={{
-              overflowWrap: "anywhere",
-            }}
-          >
-            {EMAIL}
-          </span>
+      <p
+        className="
+          w-full
+          font-bold
+          uppercase
+          text-[clamp(24px,6vw,36px)]
+          leading-[0.95]
+          tracking-[-0.025em]
+          md:w-[58%]
+          md:text-[clamp(30px,3.3vw,60px)]
+        "
+      >
+        Open for collaborations and new projects. Let's create something
+        together.
+      </p>
 
-          <span
-            className="
-              text-sm
-              font-normal
-              tracking-normal
-              opacity-100
-              transition-opacity
-              duration-300
-              md:opacity-0
-              md:group-hover:opacity-100
-              md:group-focus-visible:opacity-100
-            "
-            aria-live="polite"
-          >
-            {label}
-          </span>
-        </button>
-      </div>
+      {/* COPY EMAIL */}
+
+      <button
+        type="button"
+        onClick={copyEmail}
+        aria-label={`Copy email address ${EMAIL}`}
+        className="
+          group
+          mt-6
+          inline-flex
+          w-fit
+          cursor-pointer
+          items-center
+          gap-2
+          text-left
+          font-bold
+          uppercase
+          text-[15px]
+          leading-none
+          tracking-normal
+          transition-opacity
+          duration-300
+          hover:opacity-50
+          md:mt-[3vw]
+          md:text-[clamp(16px,1.9vw,32px)]
+        "
+      >
+        <span aria-live="polite">{label}</span>
+
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="h-[0.85em] w-[0.85em] shrink-0"
+        >
+          <rect
+            x="8"
+            y="8"
+            width="12"
+            height="12"
+            rx="1"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+
+          <path
+            d="M16 8V4H4V16H8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
     </section>
   );
 }

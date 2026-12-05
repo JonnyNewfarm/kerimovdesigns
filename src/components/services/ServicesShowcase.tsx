@@ -6,6 +6,14 @@ import * as THREE from "three";
 import ServicesMorphImage from "./ServicesMorphImage";
 import { SECTIONS } from "./servicesData";
 
+const SERVICE_TITLES = [
+  "Visual Identities",
+  "Logo Design",
+  "Art Direction",
+  "Motion & Animation",
+  "Editorial Design",
+];
+
 export default function ServicesShowcase() {
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -72,7 +80,9 @@ export default function ServicesShowcase() {
 
     updateProgress();
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
 
     window.addEventListener("resize", onScroll);
 
@@ -92,21 +102,19 @@ export default function ServicesShowcase() {
       className="
         mx-auto
         grid
+        w-full
         max-w-[1700px]
         grid-cols-1
         items-start
-        px-5
+        px-[5%]
 
-        md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]
-        md:gap-x-10
-        md:px-8
-
-        lg:grid-cols-[340px_minmax(0,1fr)]
-        lg:gap-x-20
-        lg:px-10
+        md:grid-cols-[minmax(0,30%)_minmax(0,1fr)]
+        md:gap-x-[7%]
+        md:px-[1.8%]
       "
     >
       {/* STICKY IMAGE */}
+
       <div
         className="
           sticky
@@ -127,6 +135,7 @@ export default function ServicesShowcase() {
       </div>
 
       {/* SCROLLING TEXT */}
+
       <div className="min-w-0 pb-[12svh] md:pb-0">
         {SECTIONS.map((section, index) => (
           <div
@@ -146,13 +155,37 @@ export default function ServicesShowcase() {
           >
             <p
               className="
-                max-w-[1100px]
-                text-[clamp(30px,4.2vw,68px)]
-                font-normal
-                leading-[1.14]
-                tracking-normal
+                w-full
+                font-bold
+                uppercase
+                text-[clamp(24px,6vw,36px)]
+                leading-[0.95]
+                tracking-[-0.025em]
+
+                md:max-w-[94%]
+                md:text-[clamp(26px,3.2vw,54px)]
               "
             >
+              {/* INLINE SERVICE TITLE */}
+
+              <span
+                className="
+                  inline-block
+                  w-[24%]
+                  pr-3
+                  pt-[0.15em]
+                  align-top
+                  font-medium
+                  text-[0.34em]
+                  leading-[1.15]
+                  tracking-normal
+                "
+              >
+                {"title" in section && typeof section.title === "string"
+                  ? section.title
+                  : SERVICE_TITLES[index]}
+              </span>
+
               {section.description}
             </p>
           </div>

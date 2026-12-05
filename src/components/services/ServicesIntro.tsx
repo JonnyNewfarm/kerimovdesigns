@@ -11,69 +11,71 @@ export default function ServicesIntro() {
   const secondParagraph = splitAt !== -1 ? INTRO.slice(splitAt).trim() : "";
 
   const textClassName = `
-    max-w-[1220px]
-    text-2xl
-    md:text-[clamp(30px,3.1vw,54px)]
-    font-normal
-    leading-[1.16]
-    tracking-normal
+    font-bold
+    uppercase
+    text-[clamp(16px,4.8vw,23px)]
+    leading-[1]
+    tracking-[-0.015em]
+
+    md:text-[clamp(36px,4.1vw,72px)]
+    md:leading-[0.95]
+    md:tracking-[-0.025em]
+
+    [&_span]:indent-0
   `;
 
   return (
     <section
       className="
         mx-auto
-        flex
-        min-h-svh
         w-full
         max-w-[1700px]
-        items-center
-        px-5
-        py-28
-        md:px-8
-        lg:px-10
+        px-[5%]
+        pt-28
+        pb-24
+        md:px-[1.8%]
+        md:pt-[12vw]
+        md:pb-[17vw]
       "
     >
-      {/* MOBILE */}
-      <div className="w-full space-y-6 md:hidden">
+      {/* FIRST PARAGRAPH */}
+
+      <TextReveal
+        as="p"
+        mode="words"
+        stagger={0.008}
+        duration={0.75}
+        delay={0.1}
+        className={`
+          ${textClassName}
+          w-full
+indent-[22%]          md:w-[96%]
+          md:indent-[26%]
+        `}
+      >
+        {firstParagraph}
+      </TextReveal>
+
+      {/* SECOND PARAGRAPH */}
+
+      {secondParagraph && (
         <TextReveal
           as="p"
           mode="words"
           stagger={0.008}
           duration={0.75}
-          delay={0.1}
-          className={textClassName}
+          delay={0.2}
+          className={`
+            ${textClassName}
+            mt-3
+            w-full
+            md:mt-[2vw]
+            md:w-[82%]
+          `}
         >
-          {firstParagraph}
+          {secondParagraph}
         </TextReveal>
-
-        {secondParagraph && (
-          <TextReveal
-            as="p"
-            mode="words"
-            stagger={0.008}
-            duration={0.75}
-            delay={0.35}
-            className={textClassName}
-          >
-            {secondParagraph}
-          </TextReveal>
-        )}
-      </div>
-
-      {/* DESKTOP */}
-      <div className="hidden w-full md:block">
-        <TextReveal
-          as="p"
-          mode="words"
-          stagger={0.008}
-          duration={0.75}
-          delay={0.1}
-          className={textClassName}
-        >
-          {INTRO}
-        </TextReveal>
-      </div>
+      )}
     </section>
   );
 }

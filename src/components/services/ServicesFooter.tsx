@@ -62,12 +62,11 @@ export default function ServicesFooter() {
           lg:grid-cols-4
           lg:items-end
           lg:gap-8
-          lg:px-10
-          lg:pb-10
+lg:px-[1.8%]          lg:pb-10
           lg:pt-12
-          lg:text-[19px]
-          lg:font-normal
-          lg:leading-[1.3]
+         lg:text-[22px]
+lg:font-medium
+lg:leading-[1.2]
         "
       >
         {/* SOCIALS */}
