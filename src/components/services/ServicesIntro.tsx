@@ -17,8 +17,7 @@ export default function ServicesIntro() {
     leading-[1]
     tracking-[-0.015em]
 
-    md:text-[clamp(36px,4.1vw,72px)]
-    md:leading-[0.95]
+md:text-[clamp(32px,3.6vw,64px)]    md:leading-[0.95]
     md:tracking-[-0.025em]
 
     [&_span]:indent-0

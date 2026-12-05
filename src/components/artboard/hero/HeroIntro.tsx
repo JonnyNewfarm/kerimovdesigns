@@ -63,6 +63,8 @@ export default function HeroIntro({ visible }: Props) {
 
   const variants = reducedMotion ? reducedVariants : lineVariants;
 
+  const titleSize = "text-[clamp(25px,3.1vw,56px)]";
+
   return (
     <AnimatePresence>
       {visible && (
@@ -114,7 +116,7 @@ export default function HeroIntro({ visible }: Props) {
                   className="
                     font-normal
                     uppercase
-                    text-[clamp(15px,1.9vw,32px)]
+                    text-[clamp(15px,1.65vw,28px)]
                     leading-[1.15]
                     tracking-normal
                     will-change-transform
@@ -135,16 +137,16 @@ export default function HeroIntro({ visible }: Props) {
               >
                 <motion.h1
                   variants={variants}
-                  className="
+                  className={`
                     flex items-start
                     whitespace-nowrap
                     font-black
                     uppercase
-                    text-[clamp(25px,3.5vw,64px)]
+                    ${titleSize}
                     leading-none
                     tracking-[-0.035em]
                     will-change-transform
-                  "
+                  `}
                 >
                   <span>KERIMOV DESIGNS</span>
 
@@ -163,29 +165,29 @@ export default function HeroIntro({ visible }: Props) {
               </div>
             </div>
 
-            {/* YEAR — RIGHT */}
+            {/* YEAR — ABOVE PROJECT GALLERY */}
 
             <div
               className="
                 mt-6
                 overflow-hidden
-                md:col-start-2
-                md:row-start-1
+                md:absolute
+                md:bottom-[28%]
+                md:right-[1.8%]
                 md:mt-0
-                md:self-end
-                md:justify-self-end
               "
             >
               <motion.p
                 variants={variants}
-                className="
+                className={`
                   whitespace-nowrap
                   font-normal
-                  text-[clamp(20px,3.5vw,64px)]
+                  ${titleSize}
+                  md:text-[clamp(22px,2.4vw,44px)]
                   leading-none
                   tracking-[-0.035em]
                   will-change-transform
-                "
+                `}
               >
                 2024 - 2026
               </motion.p>
