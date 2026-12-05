@@ -91,8 +91,7 @@ export default function Navbar() {
         pt-6
         text-color
 
-        lg:px-[3.1%]
-        lg:pb-0
+lg:px-[1.8%]        lg:pb-0
         lg:pt-[18px]
       "
     >

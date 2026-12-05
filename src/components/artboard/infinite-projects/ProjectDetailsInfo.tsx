@@ -240,8 +240,7 @@ export default function ProjectDetailsInfo({
                 max-w-[75%]
                 gap-x-4
                 gap-y-1
-                md:left-[3.5%]
-                md:gap-x-8
+md:left-[1.8%]               md:gap-x-8
               "
             >
               {project.type?.trim() && (
@@ -271,8 +270,7 @@ export default function ProjectDetailsInfo({
               right-[5%]
               top-[7%]
               overflow-hidden
-              md:right-[4%]
-            "
+md:right-[1.8%]            "
           >
             <motion.p
               variants={reducedMotion ? reducedMaskVariants : maskVariants}
@@ -303,8 +301,8 @@ export default function ProjectDetailsInfo({
               items-end
               gap-4
               md:bottom-[5%]
-              md:left-[5.3%]
-              md:right-[4%]
+             md:left-[1.8%]
+md:right-[1.8%]
               md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]
               md:gap-8
             "
