@@ -425,9 +425,9 @@ function MobileHome({
     <>
       <section
         className="
-          flex min-h-[calc(88svh_-_72px)]
+          flex min-h-[calc(91svh_-_72px)]
           flex-col items-start
-          pt-[max(32px,calc(26svh_-_72px))]
+          pt-[max(32px,calc(38svh_-_72px))]
           pb-4
         "
       >
@@ -447,6 +447,7 @@ function MobileHome({
               className="flex items-start whitespace-nowrap"
             >
               <span>Kerimov</span>
+
               <span
                 aria-hidden="true"
                 className="ml-[0.35em] mt-[0.28em] text-[0.32em] leading-none tracking-normal"
@@ -468,7 +469,30 @@ function MobileHome({
           </span>
         </h1>
 
-        <div className="mt-auto w-full pt-8">
+        {/* ARROW & YEAR */}
+
+        <div className="mt-auto flex w-full items-center justify-between pt-8">
+          <div className="overflow-hidden">
+            <motion.div
+              initial={initial}
+              animate={animate}
+              transition={transition(0.5)}
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="square"
+                aria-hidden="true"
+              >
+                <path d="M12 3V20M4 12L12 20L20 12" />
+              </svg>
+            </motion.div>
+          </div>
+
           <div className="overflow-hidden">
             <motion.p
               initial={initial}
