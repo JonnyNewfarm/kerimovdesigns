@@ -425,49 +425,63 @@ function MobileHome({
     <>
       <section
         className="
-          flex min-h-[calc(91svh_-_72px)]
+          flex min-h-[calc(100svh_-_72px)]
           flex-col items-start
-          pt-[max(32px,calc(38svh_-_72px))]
+          pt-[max(32px,calc(35svh_-_72px))]
           pb-4
         "
       >
-        <h1
-          className="
-            font-bold uppercase
-            text-[clamp(36px,13.5vw,72px)]
-            leading-[1.1]
-            tracking-[-0.035em]
-          "
-        >
-          <span className="block overflow-hidden">
-            <motion.span
-              initial={initial}
-              animate={animate}
-              transition={transition(0.2)}
-              className="flex items-start whitespace-nowrap"
-            >
-              <span>Kerimov</span>
+        {/* TITLE BLOCK */}
 
-              <span
-                aria-hidden="true"
-                className="ml-[0.35em] mt-[0.28em] text-[0.32em] leading-none tracking-normal"
+        <div className="w-full">
+          {/* CREATIVE DIRECTION */}
+
+          {/* KERIMOV DESIGNS */}
+
+          <h1
+            className="
+              font-black uppercase
+              text-[clamp(36px,17vw,88px)]
+              leading-[0.94]
+              tracking-[-0.035em]
+            "
+          >
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={initial}
+                animate={animate}
+                transition={transition(0.2)}
+                className="flex items-start whitespace-nowrap"
               >
-                TM
-              </span>
-            </motion.span>
-          </span>
+                <span>Kerimov</span>
 
-          <span className="block overflow-hidden">
-            <motion.span
-              initial={initial}
-              animate={animate}
-              transition={transition(0.35)}
-              className="block"
-            >
-              Designs
-            </motion.span>
-          </span>
-        </h1>
+                <span
+                  aria-hidden="true"
+                  className="
+                    ml-[0.5em]
+                    mt-[0.22em]
+                    text-[0.25em]
+                    leading-none
+                    tracking-normal
+                  "
+                >
+                  TM
+                </span>
+              </motion.span>
+            </span>
+
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={initial}
+                animate={animate}
+                transition={transition(0.35)}
+                className="block"
+              >
+                Designs
+              </motion.span>
+            </span>
+          </h1>
+        </div>
 
         {/* ARROW & YEAR */}
 
