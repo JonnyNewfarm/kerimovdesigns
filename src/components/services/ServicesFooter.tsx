@@ -8,6 +8,41 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/rustam-kerimov-75bb5a331/";
 
 const INSTAGRAM_URL = "https://www.instagram.com/kerimov.designs/";
 
+function CreditLink({ className = "" }: { className?: string }) {
+  return (
+    <a
+      href="https://www.jonasnygaard.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`
+        inline-flex
+        w-fit
+        items-center
+        gap-1.5
+        whitespace-nowrap
+        transition-opacity
+        duration-300
+        hover:opacity-50
+        ${className}
+      `}
+    >
+      Web design &amp; dev
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <path d="M5 19L19 5M5 5H19V19" />
+      </svg>
+    </a>
+  );
+}
+
 export default function ServicesFooter() {
   const [copied, setCopied] = useState(false);
 
@@ -62,11 +97,12 @@ export default function ServicesFooter() {
           lg:grid-cols-4
           lg:items-end
           lg:gap-8
-lg:px-[1.8%]          lg:pb-10
+          lg:px-[1.8%]
+          lg:pb-10
           lg:pt-12
-         lg:text-[22px]
-lg:font-medium
-lg:leading-[1.2]
+          lg:text-[22px]
+          lg:font-medium
+          lg:leading-[1.2]
         "
       >
         {/* SOCIALS */}
@@ -143,14 +179,7 @@ lg:leading-[1.2]
             lg:hidden
           "
         >
-          <a
-            href="https://www.jonasnygaard.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${linkClass} text-[15px] font-medium`}
-          >
-            Design &amp; dev - Jonas Nygaard
-          </a>
+          <CreditLink />
 
           <p>© {year} Rustam Kerimov</p>
         </div>
@@ -186,16 +215,7 @@ lg:leading-[1.2]
             lg:justify-self-end
           "
         >
-          <p>Design &amp; Dev:</p>
-
-          <a
-            href="https://www.jonasnygaard.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            Jonas Nygaard
-          </a>
+          <CreditLink />
         </div>
       </div>
     </footer>

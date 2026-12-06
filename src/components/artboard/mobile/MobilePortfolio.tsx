@@ -433,7 +433,7 @@ function MobileHome({
       >
         <h1
           className="
-            font-black uppercase
+            font-bold uppercase
             text-[clamp(36px,13.5vw,72px)]
             leading-[1.1]
             tracking-[-0.035em]

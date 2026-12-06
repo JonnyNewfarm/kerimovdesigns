@@ -159,7 +159,7 @@ export default function ServicesShowcase() {
                 font-bold
                 uppercase
                 text-[clamp(24px,6vw,36px)]
-                leading-[0.95]
+                leading-[1]
                 tracking-[-0.025em]
 
                 md:max-w-[94%]
