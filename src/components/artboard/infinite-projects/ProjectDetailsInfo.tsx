@@ -233,14 +233,14 @@ export default function ProjectDetailsInfo({
               className="
                 absolute
                 left-[5%]
-                top-[7%]
+                top-[2.5%]
                 z-30
                 flex
-                
                 max-w-[75%]
                 gap-x-4
                 gap-y-1
-md:left-[1.8%]               md:gap-x-8
+                md:left-[1.8%]
+                md:gap-x-8
               "
             >
               {project.type?.trim() && (
@@ -268,9 +268,10 @@ md:left-[1.8%]               md:gap-x-8
             className="
               absolute
               right-[5%]
-              top-[7%]
+              top-[2.5%]
               overflow-hidden
-md:right-[1.8%]            "
+              md:right-[1.8%]
+            "
           >
             <motion.p
               variants={reducedMotion ? reducedMaskVariants : maskVariants}
@@ -279,7 +280,7 @@ md:right-[1.8%]            "
                 font-medium
                 leading-[1.4]
                 tracking-[0.16em]
-                text-[#e7e3dd]
+                text-[#ffffff]
                 md:text-[16px]
               "
             >
@@ -293,16 +294,15 @@ md:right-[1.8%]            "
             variants={sectionVariants}
             className="
               absolute
-              bottom-[3.5%]
+              bottom-[2.5%]
               left-[5%]
               right-[5%]
               grid
               grid-cols-1
               items-end
               gap-4
-              md:bottom-[5%]
-             md:left-[1.8%]
-md:right-[1.8%]
+              md:left-[1.8%]
+              md:right-[1.8%]
               md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]
               md:gap-8
             "

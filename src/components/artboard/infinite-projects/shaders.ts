@@ -1,6 +1,9 @@
 export const VERTEX_SHADER = `
   uniform float uTime, uHover, uWorldScale, uEdgeBend, uTransitionBend, uMorph, uCoverReturn, uEdgeMorphStrength;
+  uniform float uBendDirection;
+  uniform float uBendDepth;
   uniform vec2 uPointer, uMotion, uImageSize;
+
   varying vec2 vUv;
 
   const float PI = 3.14159265359;
@@ -35,42 +38,92 @@ export const VERTEX_SHADER = `
     float verticalProfile =
       0.85 + 0.15 * cos((uv.y - 0.5) * PI);
 
-    // Reduce Z-axis deformation during closing only.
-  float openingDepthStrength = 0.75;
-float closingDepthStrength = 0.525;
+    float openingDepthStrength = 0.75;
+    float closingDepthStrength = 0.525;
 
-float edgeDepthStrength =
-  uEdgeBend < 0.0
-    ? closingDepthStrength
-    : openingDepthStrength;
+    float edgeDepthStrength =
+      uEdgeBend < 0.0
+        ? closingDepthStrength
+        : openingDepthStrength;
 
-float transitionDepthStrength =
-  uTransitionBend < 0.0
-    ? closingDepthStrength
-    : openingDepthStrength;
+    float transitionDepthStrength =
+      uTransitionBend < 0.0
+        ? closingDepthStrength
+        : openingDepthStrength;
 
-    p.z += uEdgeBend *
-      (edge * 0.56 + side * edge * 0.17) *
-      verticalProfile *
-      edgeDepthStrength;
+    vec2 openingOffset = vec2(0.0);
 
-    p.x += uEdgeBend * side * edge * 0.11;
+    if (uBendDepth >= 0.99) {
+      float trailingSide = -uBendDirection;
 
-    p.y += uEdgeBend * side *
-      (uv.y - 0.5) * 0.07;
+      p.z += uEdgeBend *
+        (edge * 0.56 + side * edge * 0.17 * trailingSide) *
+        verticalProfile *
+        edgeDepthStrength;
 
-    p.x += uTransitionBend *
-      sin(uv.y * PI) * 0.035 * uImageSize.x;
+      // Disable horizontal edge compression
+      p.x += uEdgeBend * side * edge * 0.0;
 
-    p.y += uTransitionBend *
-      sin(uv.x * PI) *
-      (uv.y - 0.5) * 0.035 * uImageSize.x;
+      p.y += uEdgeBend * side *
+        (uv.y - 0.5) * 0.07 * trailingSide;
 
-    p.z += uTransitionBend *
-      sin(uv.x * PI) *
-      sin(uv.y * PI) *
-      0.16 * uWorldScale *
-      transitionDepthStrength;
+      p.x += abs(uTransitionBend) * uBendDirection *
+        sin(uv.y * PI) * 0.035 * uImageSize.x;
+
+      p.y += uTransitionBend *
+        sin(uv.x * PI) *
+        (uv.y - 0.5) * 0.035 * uImageSize.x;
+
+      p.z += uTransitionBend *
+        sin(uv.x * PI) *
+        sin(uv.y * PI) *
+        0.16 * uWorldScale *
+        transitionDepthStrength * uBendDepth;
+
+    } else {
+      vec3 refFlat = vec3(-position.xy, position.z);
+      vec3 refBent = refFlat;
+
+      float refSide = -side;
+      float refV = 1.0 - uv.y;
+      float closeDirection = -uBendDirection;
+      float closeTrailingSide = -closeDirection;
+
+      refBent.z += uEdgeBend *
+        (edge * 0.56 + refSide * edge * 0.17 * closeTrailingSide) *
+        verticalProfile * edgeDepthStrength;
+
+      // Disable horizontal edge compression
+      refBent.x += uEdgeBend * refSide * edge * 0.0;
+
+      refBent.y += uEdgeBend * refSide *
+        (refV - 0.5) * 0.07 * closeTrailingSide;
+
+      refBent.x += abs(uTransitionBend) * closeDirection *
+        sin(uv.y * PI) * 0.035 * uImageSize.x;
+
+      refBent.y += uTransitionBend *
+        sin(uv.x * PI) *
+        (refV - 0.5) * 0.035 * uImageSize.x;
+
+      refBent.z += uTransitionBend *
+        sin(uv.x * PI) *
+        sin(uv.y * PI) *
+        0.16 * uWorldScale *
+        transitionDepthStrength;
+
+      vec4 flatClip =
+        projectionMatrix * modelViewMatrix *
+        vec4(refFlat, 1.0);
+
+      vec4 bentClip =
+        projectionMatrix * modelViewMatrix *
+        vec4(refBent, 1.0);
+
+      openingOffset =
+        flatClip.xy / flatClip.w -
+        bentClip.xy / bentClip.w;
+    }
 
     float morphPulse = max(
       sin(PI * uMorph) * (1.0 - uCoverReturn),
@@ -80,16 +133,11 @@ float transitionDepthStrength =
     p.z += sx * sy * morphPulse * uWorldScale *
       (
         0.38 + 0.22 *
-        sin(
-          uv.x * 7.0 +
-          uv.y * 3.0 +
-          uTime * 0.4
-        )
+        sin(uv.x * 7.0 + uv.y * 3.0 + uTime * 0.4)
       );
 
     p.x += sx * sy * morphPulse *
-      uWorldScale * 0.075 *
-      sin(uv.y * 8.0);
+      uWorldScale * 0.075 * sin(uv.y * 8.0);
 
     float verticalSide = uv.y * 2.0 - 1.0;
 
@@ -109,13 +157,10 @@ float transitionDepthStrength =
     float edgeAmount =
       morphPulse * uWorldScale * uEdgeMorphStrength;
 
-    p.x += side * sideMask *
-      sideFlow * edgeAmount;
+    p.x += side * sideMask * sideFlow * edgeAmount;
 
-    p.y += verticalSide *
-      topBottomMask *
-      topBottomFlow *
-      edgeAmount * 0.68;
+    p.y += verticalSide * topBottomMask *
+      topBottomFlow * edgeAmount * 0.68;
 
     p.z += (
       sideMask * sin(uv.y * PI) +
@@ -123,9 +168,9 @@ float transitionDepthStrength =
     ) * edgeAmount * 0.65;
 
     gl_Position =
-      projectionMatrix *
-      modelViewMatrix *
-      vec4(p, 1.0);
+      projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+
+    gl_Position.xy += openingOffset * gl_Position.w;
   }
 `;
 

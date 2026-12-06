@@ -364,6 +364,12 @@ export default function ProjectGallery({
           uTransitionBend: {
             value: 0,
           },
+          uBendDirection: {
+            value: 0,
+          },
+          uBendDepth: {
+            value: 1,
+          },
           uPointer: {
             value: new THREE.Vector2(),
           },
@@ -536,9 +542,18 @@ export default function ProjectGallery({
     const t = smoothstep(rawProgress);
     const isClosing = closingRef.current;
 
-    const bendStrength = isClosing ? -0.65 : 1;
+    // Use the existing closing bend profile in both directions.
+    // uBendDirection handles the horizontal mirror independently.
+    const bendStrength = -0.65;
 
-    const openingBend = Math.sin(Math.PI * rawProgress) * bendStrength;
+    // Closing already applies this fade through remainingHover.
+    // Match it on opening without changing the mesh movement.
+    const openingBendFade = isClosing
+      ? 1
+      : 1 - smoothstep((0.35 - rawProgress) / 0.35);
+
+    const openingBend =
+      Math.sin(Math.PI * rawProgress) * bendStrength * openingBendFade;
     const hovered = profileActive
       ? null
       : selected
@@ -789,6 +804,15 @@ export default function ProjectGallery({
 
         const finalX = 0;
 
+        // Stable horizontal direction for the entire movement phase.
+        // +1 = moving right; -1 = moving left; 0 = centered.
+        uniforms.uBendDirection.value = Math.sign(
+          isClosing ? x - finalX : finalX - start.position.x,
+        );
+
+        // Preserve closing depth; keep opening deformation in the XY plane.
+        uniforms.uBendDepth.value = isClosing ? 1 : 0;
+
         const finalY = mobile ? -size.height * 0.025 * depthCorrection : 0;
 
         const returnToRest = closingRef.current
@@ -858,6 +882,8 @@ export default function ProjectGallery({
         // Hover only reveals the title.
         // No scale or position change.
         uniforms.uTransitionBend.value = 0;
+        uniforms.uBendDirection.value = 0;
+        uniforms.uBendDepth.value = 1;
 
         mesh.position.set(x, baseY, 0);
         mesh.scale.set(1, 1, 1);

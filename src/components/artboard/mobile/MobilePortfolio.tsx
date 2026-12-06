@@ -313,9 +313,20 @@ function MobileFooter() {
           href="https://www.jonasnygaard.com"
           target="_blank"
           rel="noopener noreferrer"
-          className={`${linkClass} text-[15px] font-medium`}
+          className={`${linkClass} inline-flex items-center gap-1.5`}
         >
-          Design &amp; dev - Jonas Nygaard
+          Web design &amp; dev
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            aria-hidden="true"
+          >
+            <path d="M5 19L19 5M5 5H19V19" />
+          </svg>
         </a>
 
         <p>© {new Date().getFullYear()} Rustam Kerimov</p>
@@ -414,7 +425,7 @@ function MobileHome({
     <>
       <section
         className="
-          flex min-h-[calc(70svh_-_72px)]
+          flex min-h-[calc(88svh_-_72px)]
           flex-col items-start
           pt-[max(32px,calc(26svh_-_72px))]
           pb-4
@@ -423,7 +434,7 @@ function MobileHome({
         <h1
           className="
             font-black uppercase
-            text-[clamp(36px,14.5vw,72px)]
+            text-[clamp(36px,13.5vw,72px)]
             leading-[1.1]
             tracking-[-0.035em]
           "
@@ -556,7 +567,7 @@ function MobileProject({ project }: { project: InfiniteProject }) {
               `}
             >
               {project.type?.trim() && (
-                <div className="flex items-baseline justify-between gap-5">
+                <div className="flex items-baseline  gap-10">
                   <dt>Year</dt>
                   <dd className="min-w-0 text-right font-bold break-words">
                     {project.type}
@@ -565,7 +576,7 @@ function MobileProject({ project }: { project: InfiniteProject }) {
               )}
 
               {project.tools?.trim() && (
-                <div className="flex items-baseline justify-between gap-5">
+                <div className="flex items-baseline  gap-10">
                   <dt>Tools</dt>
                   <dd className="min-w-0 whitespace-pre-line text-right font-bold break-words">
                     {project.tools}

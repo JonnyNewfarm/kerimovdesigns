@@ -62,7 +62,7 @@ export default function ServicesContact() {
           font-bold
           uppercase
           text-[clamp(24px,6vw,36px)]
-          leading-[0.95]
+          leading-[1.05]
           tracking-[-0.025em]
           md:w-[58%]
           md:text-[clamp(30px,3.3vw,60px)]

@@ -97,8 +97,6 @@ export default function HeroIntro({ visible }: Props) {
               md:px-[1.8%]
             "
           >
-            {/* MAIN TITLE */}
-
             <div
               className="
                 flex flex-col
@@ -163,34 +161,6 @@ export default function HeroIntro({ visible }: Props) {
                   </span>
                 </motion.h1>
               </div>
-            </div>
-
-            {/* YEAR — ABOVE PROJECT GALLERY */}
-
-            <div
-              className="
-                mt-6
-                overflow-hidden
-                md:absolute
-                md:bottom-[28%]
-                md:right-[1.8%]
-                md:mt-0
-              "
-            >
-              <motion.p
-                variants={variants}
-                className={`
-                  whitespace-nowrap
-                  font-normal
-                  ${titleSize}
-                  md:text-[clamp(22px,2.4vw,44px)]
-                  leading-none
-                  tracking-[-0.035em]
-                  will-change-transform
-                `}
-              >
-                2024 - 2026
-              </motion.p>
             </div>
           </div>
         </motion.div>
