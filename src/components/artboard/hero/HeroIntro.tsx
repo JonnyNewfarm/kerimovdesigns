@@ -63,7 +63,7 @@ export default function HeroIntro({ visible }: Props) {
 
   const variants = reducedMotion ? reducedVariants : lineVariants;
 
-  const titleSize = "text-[clamp(25px,3.1vw,56px)]";
+  const titleSize = "text-[clamp(25px,2.7vw,56px)]";
 
   return (
     <AnimatePresence>
