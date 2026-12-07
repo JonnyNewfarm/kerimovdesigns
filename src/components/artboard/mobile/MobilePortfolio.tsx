@@ -411,6 +411,7 @@ function MobileHome({
   const reducedMotion = useReducedMotion() ?? false;
 
   const initial = reducedMotion ? false : { y: "105%", opacity: 0 };
+
   const animate = { y: "0%", opacity: 1 };
 
   function transition(delay: number) {
@@ -421,26 +422,43 @@ function MobileHome({
     };
   }
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      projects.forEach((project) => {
+        mediaForProject(project)
+          .slice(1, 3)
+          .forEach((src) => {
+            const image = new window.Image();
+
+            image.fetchPriority = "low";
+            image.src = src;
+          });
+      });
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [projects]);
+
   return (
     <>
       <section
         className="
-          flex min-h-[calc(100svh_-_72px)]
-          flex-col items-start
-          pt-[max(32px,calc(35svh_-_72px))]
+          relative
+          flex
+          min-h-[calc(100svh_-_72px)]
+          flex-col
+          items-start
+          pt-[max(32px,calc(22svh_-_72px))]
           pb-4
         "
       >
-        {/* TITLE BLOCK */}
+        {/* KERIMOV DESIGNS */}
 
         <div className="w-full">
-          {/* CREATIVE DIRECTION */}
-
-          {/* KERIMOV DESIGNS */}
-
           <h1
             className="
-              font-black uppercase
+              font-black
+              uppercase
               text-[clamp(36px,17vw,88px)]
               leading-[0.94]
               tracking-[-0.035em]
@@ -483,10 +501,57 @@ function MobileHome({
           </h1>
         </div>
 
+        {/* GRAPHIC DESIGNER */}
+
+        <div
+          className="
+            absolute
+            inset-x-0
+            top-[calc(64svh_-_72px)]
+            grid
+            grid-cols-6
+            gap-x-3
+          "
+        >
+          <div
+            className="
+              col-start-4
+              col-span-3
+              font-bold
+              uppercase
+              text-[clamp(20px,7vw,36px)]
+              leading-[0.92]
+              tracking-[-0.035em]
+            "
+          >
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={initial}
+                animate={animate}
+                transition={transition(0.35)}
+                className="block"
+              >
+                Graphic
+              </motion.span>
+            </span>
+
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={initial}
+                animate={animate}
+                transition={transition(0.45)}
+                className="block"
+              >
+                Designer
+              </motion.span>
+            </span>
+          </div>
+        </div>
+
         {/* ARROW & YEAR */}
 
-        <div className="mt-auto flex w-full items-center justify-between pt-8">
-          <div className="overflow-hidden">
+        <div className="mt-auto grid w-full grid-cols-6 items-center gap-x-3 pt-8">
+          <div className="col-start-1 col-span-3 row-start-1 overflow-hidden">
             <motion.div
               initial={initial}
               animate={animate}
@@ -507,15 +572,18 @@ function MobileHome({
             </motion.div>
           </div>
 
-          <div className="overflow-hidden">
+          <div className="col-start-4 col-span-3 row-start-1 overflow-hidden">
             <motion.p
               initial={initial}
               animate={animate}
               transition={transition(0.5)}
               className="
-                text-right font-normal whitespace-nowrap
-                text-[clamp(30px,4.8vw,58px)]
-                leading-[1.05] tracking-[-0.035em]
+                text-left
+                font-normal
+                whitespace-nowrap
+                text-[clamp(20px,6.4vw,30px)]
+                leading-[1.05]
+                tracking-[-0.035em]
               "
             >
               2024 - 2026
@@ -528,7 +596,6 @@ function MobileHome({
     </>
   );
 }
-
 function MobileProject({ project }: { project: InfiniteProject }) {
   const images = mediaForProject(project);
 
@@ -554,7 +621,8 @@ function MobileProject({ project }: { project: InfiniteProject }) {
             src={src}
             alt={`${project.title} — work ${index + 1}`}
             className="block h-auto w-full bg-[#1e211b]"
-            loading={index === 0 ? "eager" : "lazy"}
+            loading={index < 3 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "auto"}
             decoding="async"
           />
         ))}
@@ -597,26 +665,29 @@ function MobileProject({ project }: { project: InfiniteProject }) {
           {(project.type?.trim() || project.tools?.trim()) && (
             <dl
               className={`
-                flex flex-col gap-7
-                font-medium uppercase
-                text-[clamp(20px,5.7vw,28px)]
-                leading-[1.1] tracking-[-0.025em]
-                ${project.description?.trim() ? "mt-12" : ""}
-              `}
+      flex w-full flex-col gap-4
+      font-medium lowercase
+      text-[clamp(20px,5.7vw,28px)]
+      leading-[1.1]
+      tracking-[-0.025em]
+      ${project.description?.trim() ? "mt-16" : ""}
+    `}
             >
               {project.type?.trim() && (
-                <div className="flex items-baseline  gap-10">
-                  <dt>Year</dt>
-                  <dd className="min-w-0 text-right font-bold break-words">
+                <div className="grid w-full grid-cols-[1fr_1fr_2fr] items-baseline">
+                  <span>1</span>
+                  <dt>year</dt>
+                  <dd className="min-w-0 break-words text-right">
                     {project.type}
                   </dd>
                 </div>
               )}
 
               {project.tools?.trim() && (
-                <div className="flex items-baseline  gap-10">
-                  <dt>Tools</dt>
-                  <dd className="min-w-0 whitespace-pre-line text-right font-bold break-words">
+                <div className="grid w-full grid-cols-[1fr_1fr_2fr] items-baseline">
+                  <span>2</span>
+                  <dt>tools</dt>
+                  <dd className="min-w-0 whitespace-pre-line break-words text-right">
                     {project.tools}
                   </dd>
                 </div>

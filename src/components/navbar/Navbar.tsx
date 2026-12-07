@@ -97,16 +97,20 @@ lg:px-[1.8%]        lg:pb-0
     >
       <div
         className={`
-          flex
-          w-full
-          items-start
-          justify-between
-          gap-x-5
-          ${baseText}
-        `}
+  grid
+  w-full
+  grid-cols-6
+  items-start
+  gap-x-3
+  lg:flex
+  lg:justify-between
+  lg:gap-x-5
+  ${baseText}
+`}
       >
         {/* NAME */}
-        <Reveal delay={0}>
+        <Reveal delay={0} className="col-span-3">
+          {" "}
           <Link href="/" className="whitespace-nowrap">
             Rustam Kerimov
           </Link>
@@ -168,15 +172,16 @@ lg:px-[1.8%]        lg:pb-0
           </div>
         </Reveal>
 
-        {/* NAVIGATION */}
-        {/* NAVIGATION */}
-        <Reveal delay={0.32}>
-          <div className="flex flex-row items-start gap-x-5 text-left lg:flex-col lg:gap-x-0">
+        <Reveal delay={0.32} className="col-start-4 col-span-3">
+          <div className="grid grid-cols-3 items-start gap-x-3 lg:flex lg:flex-col lg:gap-x-0">
             <Link href="/" className={linkClass}>
               Home
             </Link>
 
-            <Link href="/services" className={linkClass}>
+            <Link
+              href="/services"
+              className={`${linkClass} col-start-3 justify-self-end`}
+            >
               Services
             </Link>
           </div>
