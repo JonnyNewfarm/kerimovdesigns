@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
 import { SECTIONS } from "./servicesData";
 
 const SERVICE_TITLES = [
@@ -11,6 +14,9 @@ const SERVICE_TITLES = [
 ];
 
 export default function ServicesMobile() {
+  const reducedMotion = useReducedMotion();
+  const [firstImageLoaded, setFirstImageLoaded] = useState(false);
+
   return (
     <section
       className="
@@ -26,6 +32,7 @@ export default function ServicesMobile() {
             : SERVICE_TITLES[index];
 
         const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(section.src);
+        const isFirst = index === 0;
 
         return (
           <article key={section.src} className="w-full">
@@ -45,7 +52,22 @@ export default function ServicesMobile() {
 
             {/* MEDIA */}
 
-            <div className="relative w-full overflow-hidden">
+            <motion.div
+              initial={
+                isFirst && !isVideo && !reducedMotion ? { opacity: 0 } : false
+              }
+              animate={{
+                opacity:
+                  isFirst && !isVideo && !firstImageLoaded && !reducedMotion
+                    ? 0
+                    : 1,
+              }}
+              transition={{
+                duration: reducedMotion ? 0 : 0.85,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="relative w-full overflow-hidden"
+            >
               {isVideo ? (
                 <video
                   src={section.src}
@@ -60,13 +82,23 @@ export default function ServicesMobile() {
                 <img
                   src={section.src}
                   alt={title}
-                  loading="lazy"
+                  loading={isFirst ? "eager" : "lazy"}
                   decoding="async"
                   draggable={false}
+                  onLoad={isFirst ? () => setFirstImageLoaded(true) : undefined}
+                  ref={
+                    isFirst
+                      ? (image) => {
+                          if (image?.complete && image.naturalWidth > 0) {
+                            setFirstImageLoaded(true);
+                          }
+                        }
+                      : undefined
+                  }
                   className="block h-auto w-full"
                 />
               )}
-            </div>
+            </motion.div>
 
             {/* DESCRIPTION */}
 
