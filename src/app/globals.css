@@ -1,199 +1,74 @@
 @import "tailwindcss";
 
-
-
-
-html, body {
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
-  
-  
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Black.woff2") format("woff2");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-geist);
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  font-family: var(--font-geist), Arial, Helvetica, sans-serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* LEGACY FONT CLASSES */
+
 .font-satoshi {
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
 }
 
 .satoshi-regular {
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
   font-weight: 400;
 }
 
 .satoshi-medium {
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
   font-weight: 500;
 }
 
 .satoshi-bold {
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
   font-weight: 700;
 }
 
 .satoshi-black {
-  font-family: "Satoshi", Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
   font-weight: 900;
 }
 
+/* COLORS */
 
-
-  .bg-dark {
-    background-color:#0e100c
-  }
-
-  .text-color {
-    color: #ebe8e4;
-  }
-.pagination-arrow-icon {
-  display: block;
-  width: 60px;
-  height: 60px;
-  overflow: visible;
+.bg-dark {
+  background-color: #0a0b09;
 }
 
-.pagination-arrow-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.35;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  overflow: visible;
-}
-
-.pagination-arrow-icon.is-prev {
-  transform: scaleX(-1);
-}
-
-.arrow-wing {
-  transform-box: fill-box;
-  transform-origin: right center;
-}
-
-.arrow-wing-in {
-  transform: scaleX(1);
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.arrow-wing-out {
-  transform: scaleX(0);
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.group:hover .arrow-wing-in {
-  transform: scaleX(0);
-}
-
-.group:hover .arrow-wing-out {
-  transform: scaleX(1);
+.text-color {
+  color: #ebe8e4;
 }
 
 
 
-.pagination-text-arrow {
-  display: inline-block;
-  width: 48px;
-  height: 24px;
-  overflow: visible;
-}
-
-.pagination-text-arrow svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-.pagination-text-arrow-wing {
-  transform: scale(0);
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pagination-text-arrow.is-prev .pagination-text-arrow-wing {
-  transform-origin: 14px 12px;
-}
-
-.pagination-text-arrow.is-next .pagination-text-arrow-wing {
-  transform-origin: 34px 12px;
-}
-
-.group:hover .pagination-text-arrow-wing {
-  transform: scale(1);
-}
 
 
-.poster-cursor-text::after {
-  content: attr(data-text);
 
-  position: absolute;
-  inset: 0;
-
-  color: #19ae58;
-  pointer-events: none;
-
-  filter: url("#cursor-grit");
-
-  opacity: 0.9;
-}
+/* POSTER CURSOR */
 
 
-/* link 404 */
+/* LINK 404 */
 
 @keyframes textAnimation {
   0% {
     stroke-dashoffset: 350;
     fill: transparent;
   }
-
-  
 
   82% {
     fill: transparent;
@@ -203,15 +78,3 @@ body {
     stroke-dashoffset: 0;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
- 

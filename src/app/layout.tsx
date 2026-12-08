@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
 import Navbar from "@/components/navbar/Navbar";
@@ -8,6 +9,12 @@ import { ProjectNavProvider } from "@/components/ProjectNavContext";
 import { HeroIntroProvider } from "@/components/HeroIntroContext";
 
 import { Toaster } from "react-hot-toast";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Rustam Kerimov | Portfolio",
@@ -23,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={geist.variable}>
+      <body className={geist.className}>
         <PageTransitionProvider>
           <HeroIntroProvider>
             <ProjectNavProvider>
@@ -42,7 +49,7 @@ export default function RootLayout({
               background: "#ecebeb",
               color: "#1c1a17",
               border: "1px solid #ecebeb",
-              fontFamily: "Satoshi, sans-serif",
+              fontFamily: "var(--font-geist), sans-serif",
             },
 
             success: {
