@@ -115,7 +115,7 @@ export default function HeroIntro({ visible }: Props) {
                     font-normal
                     uppercase
                     text-[clamp(15px,1.65vw,28px)]
-                    leading-[1.15]
+                    leading-[0.91]
                     tracking-normal
                     
                     will-change-transform
