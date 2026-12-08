@@ -460,7 +460,7 @@ function MobileHome({
               font-black
               uppercase
               text-[clamp(36px,17vw,88px)]
-              leading-[0.94]
+              leading-[0.85]
               tracking-[-0.035em]
             "
           >
@@ -469,22 +469,9 @@ function MobileHome({
                 initial={initial}
                 animate={animate}
                 transition={transition(0.2)}
-                className="flex items-start whitespace-nowrap"
+                className="block whitespace-nowrap"
               >
-                <span>Kerimov</span>
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    ml-[0.5em]
-                    mt-[0.22em]
-                    text-[0.25em]
-                    leading-none
-                    tracking-normal
-                  "
-                >
-                  TM
-                </span>
+                Kerimov
               </motion.span>
             </span>
 
@@ -493,9 +480,22 @@ function MobileHome({
                 initial={initial}
                 animate={animate}
                 transition={transition(0.35)}
-                className="block"
+                className="flex items-start whitespace-nowrap"
               >
-                Designs
+                <span>Designs</span>
+
+                <span
+                  aria-hidden="true"
+                  className="
+                    ml-[0.3em]
+                    mt-[0.22em]
+                    text-[0.25em]
+                    leading-none
+                    tracking-normal
+                  "
+                >
+                  TM
+                </span>
               </motion.span>
             </span>
           </h1>
