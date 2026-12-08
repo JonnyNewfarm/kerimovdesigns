@@ -117,10 +117,11 @@ export default function HeroIntro({ visible }: Props) {
                     text-[clamp(15px,1.65vw,28px)]
                     leading-[1.15]
                     tracking-normal
+                    
                     will-change-transform
                   "
                 >
-                  Creative Direction
+                  (2024 – 2026)
                 </motion.p>
               </div>
 
@@ -151,8 +152,8 @@ export default function HeroIntro({ visible }: Props) {
                   <span
                     aria-hidden="true"
                     className="
-                      ml-[0.15em]
-                      text-[0.52em]
+                      ml-[0.19em]
+                      text-[0.4em]
                       leading-none
                       tracking-normal
                     "
