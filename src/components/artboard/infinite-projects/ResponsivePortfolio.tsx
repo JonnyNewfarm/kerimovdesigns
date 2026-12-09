@@ -25,8 +25,7 @@ export default function ResponsivePortfolio({ projects }: Props) {
   const [mobile, setMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 1023px)");
-
+    const media = window.matchMedia("(max-width: 767px)");
     const update = () => {
       setMobile(media.matches);
     };

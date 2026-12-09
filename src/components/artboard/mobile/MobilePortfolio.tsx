@@ -866,10 +866,8 @@ export default function MobilePortfolio({ projects }: Props) {
         text-[#e7e3dd]
       "
     >
-      <div
-        className={`w-full ${isHome ? "px-0" : "px-[5%]"} ${isAbout ? "pt-0" : "pt-[72px]"}`}
-      >
-        <main key={path} className={isHome ? "px-4" : undefined}>
+      <div className={`w-full px-[5%] ${isAbout ? "pt-0" : "pt-[72px]"}`}>
+        <main key={path}>
           {isHome ? (
             <MobileHome projects={projects} navigate={navigate} />
           ) : isAbout ? (
@@ -893,13 +891,7 @@ export default function MobilePortfolio({ projects }: Props) {
           )}
         </main>
 
-        {isHome ? (
-          <div className="px-[5%]">
-            <MobileFooter />
-          </div>
-        ) : (
-          <MobileFooter />
-        )}
+        <MobileFooter />
       </div>
     </div>
   );
