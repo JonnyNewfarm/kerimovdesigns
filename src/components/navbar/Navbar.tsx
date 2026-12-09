@@ -49,8 +49,8 @@ function BrandTitle({ isHome }: { isHome: boolean }) {
         relative w-fit
         font-sans font-black
         uppercase
-        leading-[0.9]
-        tracking-[-0.025em]
+        leading-[0.95]
+        tracking-[-0.015em]
         text-[clamp(26px,3.2vw,60px)]
       "
     >
@@ -109,6 +109,9 @@ export default function Navbar() {
 
   const isPortfolioRoute = pathname === "/" || pathname.startsWith("/project/");
 
+  const isServicesRoute =
+    pathname === "/services" || pathname.startsWith("/services/");
+
   const sceneReady = useSceneRevealReady();
 
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
@@ -147,6 +150,9 @@ export default function Navbar() {
 
   const linkClass =
     "w-fit whitespace-nowrap transition-opacity duration-300 hover:opacity-50";
+
+  const navLinkClass =
+    "w-fit whitespace-nowrap transition-opacity duration-300 hover:opacity-100";
 
   return (
     <nav
@@ -292,13 +298,25 @@ export default function Navbar() {
               lg:gap-x-0
             "
           >
-            <Link href="/" className={linkClass}>
+            <Link
+              href="/"
+              aria-current={isPortfolioRoute ? "page" : undefined}
+              className={`
+                ${navLinkClass}
+                ${isPortfolioRoute ? "opacity-100" : "opacity-40"}
+              `}
+            >
               Home
             </Link>
 
             <Link
               href="/services"
-              className={`${linkClass} col-start-3 justify-self-end`}
+              aria-current={isServicesRoute ? "page" : undefined}
+              className={`
+                ${navLinkClass}
+                col-start-3 justify-self-end
+                ${isServicesRoute ? "opacity-100" : "opacity-40"}
+              `}
             >
               Services
             </Link>
