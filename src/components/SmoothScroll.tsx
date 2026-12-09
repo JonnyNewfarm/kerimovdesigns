@@ -16,14 +16,18 @@ export default function ScrollSection({
 
   useEffect(() => {
     const scroller = new Lenis();
+
     setLenis(scroller);
+
+    let rafId: number;
 
     function raf(time: number) {
       scroller.raf(time);
-      requestAnimationFrame(raf);
+
+      rafId = requestAnimationFrame(raf);
     }
 
-    const rafId = requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
       cancelAnimationFrame(rafId);

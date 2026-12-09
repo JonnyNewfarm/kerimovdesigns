@@ -22,15 +22,15 @@ function RevealText({
         <span key={index}>
           <span
             className="
-              inline-block
-              align-top
-              indent-0
-              pb-[0.15em]
-              -mb-[0.15em]
-            "
-            style={{
-              clipPath: "inset(0 -0.15em)",
-            }}
+    inline-block
+    align-top
+    indent-0
+    overflow-hidden
+    pb-[0.15em]
+    -mb-[0.15em]
+    px-[0.15em]
+    -mx-[0.15em]
+  "
           >
             <motion.span
               className="inline-block"

@@ -4,8 +4,6 @@ import "./globals.css";
 
 import Navbar from "@/components/navbar/Navbar";
 
-import PageTransitionProvider from "@/components/ClientPageTransitionWrapper";
-import { ProjectNavProvider } from "@/components/ProjectNavContext";
 import { HeroIntroProvider } from "@/components/HeroIntroContext";
 
 import { Toaster } from "react-hot-toast";
@@ -32,15 +30,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={geist.variable}>
       <body className={geist.className}>
-        <PageTransitionProvider>
-          <HeroIntroProvider>
-            <ProjectNavProvider>
-              <Navbar />
+        <HeroIntroProvider>
+          <Navbar />
 
-              {children}
-            </ProjectNavProvider>
-          </HeroIntroProvider>
-        </PageTransitionProvider>
+          {children}
+        </HeroIntroProvider>
 
         <Toaster
           position="top-center"
