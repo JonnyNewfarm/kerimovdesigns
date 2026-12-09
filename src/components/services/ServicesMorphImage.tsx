@@ -23,6 +23,7 @@ import {
 } from "./servicesData";
 
 import { vertexShader, fragmentShader } from "./servicesShaders";
+import { useInView } from "framer-motion";
 
 type Props = {
   progressRef: MutableRefObject<number>;
@@ -204,8 +205,15 @@ function MorphPlane({ progressRef }: Props) {
 }
 
 export default function ServicesMorphImage({ progressRef }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const isInView = useInView(containerRef, {
+    once: true,
+  });
+
   return (
     <div
+      ref={containerRef}
       className="
         relative
         h-[36svh]
@@ -217,6 +225,7 @@ export default function ServicesMorphImage({ progressRef }: Props) {
       }}
     >
       <Canvas
+        frameloop={isInView ? "always" : "demand"}
         flat
         orthographic
         camera={{
