@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useInView } from "framer-motion";
 import * as THREE from "three";
 
 import ServicesMorphImage from "./ServicesMorphImage";
@@ -17,6 +18,12 @@ const SERVICE_TITLES = [
 export default function ServicesShowcase() {
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
   const progressRef = useRef(0);
+  const mediaRef = useRef<HTMLDivElement>(null);
+
+  const shouldMountMedia = useInView(mediaRef, {
+    once: true,
+    margin: "0px 0px 250px 0px",
+  });
 
   useEffect(() => {
     let frame = 0;
@@ -112,6 +119,7 @@ export default function ServicesShowcase() {
       {/* STICKY IMAGE */}
 
       <div
+        ref={mediaRef}
         className="
           sticky
           top-0
@@ -126,7 +134,7 @@ export default function ServicesShowcase() {
           md:justify-start
         "
       >
-        <ServicesMorphImage progressRef={progressRef} />
+        {shouldMountMedia && <ServicesMorphImage progressRef={progressRef} />}
       </div>
 
       {/* SCROLLING TEXT */}
@@ -150,7 +158,7 @@ export default function ServicesShowcase() {
             <p
               className="
                 w-full
-                font-bold
+                font-semibold
                 normal-case
                 text-[clamp(24px,6vw,36px)]
                 leading-[1]
@@ -163,16 +171,16 @@ export default function ServicesShowcase() {
 
               <span
                 className="
-    inline-block
-    w-[24%]
-    pr-3
-   align-baseline
-    font-medium
-    uppercase
-    text-[0.34em]
-    leading-[1.15]
-    tracking-normal
-  "
+                  inline-block
+                  w-[24%]
+                  pr-3
+                  align-baseline
+                  font-medium
+                  uppercase
+                  text-[0.34em]
+                  leading-[1.15]
+                  tracking-normal
+                "
               >
                 {"title" in section && typeof section.title === "string"
                   ? section.title

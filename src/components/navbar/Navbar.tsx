@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import LocalTime from "../LocalTime";
 import { useSceneRevealReady } from "../sceneRevealState";
@@ -10,6 +10,8 @@ import { useSceneRevealReady } from "../sceneRevealState";
 const LINKEDIN_URL = "https://www.linkedin.com/in/rustam-kerimov-75bb5a331/";
 const INSTAGRAM_URL = "https://www.instagram.com/kerimov.designs/";
 const EMAIL_ADDRESS = "rustam-98@hotmail.com";
+
+const NAVIGATION_DELAY = 300;
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -38,7 +40,13 @@ function Reveal({
   );
 }
 
-function BrandTitle({ isHome }: { isHome: boolean }) {
+function BrandTitle({
+  isHome,
+  onHomeClick,
+}: {
+  isHome: boolean;
+  onHomeClick: () => void;
+}) {
   const reducedMotion = useReducedMotion();
 
   const lines = ["SELECTED WORK", "(2024 — 2026)"];
@@ -54,10 +62,9 @@ function BrandTitle({ isHome }: { isHome: boolean }) {
         text-[clamp(26px,3.2vw,60px)]
       "
     >
-      {/* PERMANENT BRAND TITLE */}
-
       <Link
         href="/"
+        onClick={onHomeClick}
         className="inline-flex w-fit items-start whitespace-nowrap"
       >
         <span>KERIMOV DESIGNS</span>
@@ -67,8 +74,6 @@ function BrandTitle({ isHome }: { isHome: boolean }) {
         </span>
       </Link>
 
-      {/* SELECTED WORK */}
-
       <div
         aria-hidden={!isHome}
         className="
@@ -77,28 +82,40 @@ function BrandTitle({ isHome }: { isHome: boolean }) {
           w-max
         "
       >
-        {lines.map((line, index) => (
-          <div key={line} className="overflow-hidden">
-            <motion.span
+        {lines.map((line, index) => {
+          const transition = {
+            duration: reducedMotion ? 0 : 0.5,
+            delay: reducedMotion
+              ? 0
+              : isHome
+                ? index * 0.1
+                : (lines.length - 1 - index) * 0.1,
+            ease: [0.65, 0, 0.35, 1] as const,
+          };
+
+          return (
+            <motion.div
+              key={line}
               initial={false}
               animate={{
-                y: isHome ? "0%" : "-110%",
+                height: isHome ? "0.95em" : "0em",
               }}
-              transition={{
-                duration: reducedMotion ? 0 : isHome ? 0.75 : 0.5,
-                delay: reducedMotion
-                  ? 0
-                  : isHome
-                    ? index * 0.12
-                    : (lines.length - 1 - index) * 0.18,
-                ease: [0.76, 0, 0.24, 1],
-              }}
-              className="block whitespace-nowrap"
+              transition={transition}
+              className="overflow-hidden"
             >
-              {line}
-            </motion.span>
-          </div>
-        ))}
+              <motion.span
+                initial={false}
+                animate={{
+                  y: isHome ? "0%" : "-100%",
+                }}
+                transition={transition}
+                className="block whitespace-nowrap"
+              >
+                {line}
+              </motion.span>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
@@ -106,6 +123,8 @@ function BrandTitle({ isHome }: { isHome: boolean }) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const reducedMotion = useReducedMotion();
 
   const isPortfolioRoute = pathname === "/" || pathname.startsWith("/project/");
 
@@ -114,11 +133,28 @@ export default function Navbar() {
 
   const sceneReady = useSceneRevealReady();
 
+  const [isLeavingHome, setIsLeavingHome] = useState(false);
+
+  const navigationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setIsLeavingHome(false);
+
+    return () => {
+      if (navigationTimeoutRef.current !== null) {
+        clearTimeout(navigationTimeoutRef.current);
+        navigationTimeoutRef.current = null;
+      }
+    };
+  }, [pathname]);
 
   useEffect(() => {
     return () => {
@@ -127,6 +163,26 @@ export default function Navbar() {
       }
     };
   }, []);
+
+  const cancelNavigation = () => {
+    if (navigationTimeoutRef.current !== null) {
+      clearTimeout(navigationTimeoutRef.current);
+      navigationTimeoutRef.current = null;
+      setIsLeavingHome(false);
+    }
+  };
+
+  const navigateToServices = () => {
+    if (isLeavingHome) return;
+
+    setIsLeavingHome(true);
+
+    navigationTimeoutRef.current = setTimeout(() => {
+      navigationTimeoutRef.current = null;
+
+      router.push("/services");
+    }, NAVIGATION_DELAY);
+  };
 
   const copyEmail = async () => {
     try {
@@ -196,13 +252,20 @@ export default function Navbar() {
             lg:block
           "
         >
-          <BrandTitle isHome={isPortfolioRoute && sceneReady} />
+          <BrandTitle
+            isHome={isPortfolioRoute && sceneReady && !isLeavingHome}
+            onHomeClick={cancelNavigation}
+          />
         </Reveal>
 
         {/* NAME — MOBILE */}
 
         <Reveal delay={0} className="col-span-3 lg:hidden">
-          <Link href="/" className="whitespace-nowrap">
+          <Link
+            href="/"
+            onClick={cancelNavigation}
+            className="whitespace-nowrap"
+          >
             Rustam Kerimov
           </Link>
         </Reveal>
@@ -300,10 +363,15 @@ export default function Navbar() {
           >
             <Link
               href="/"
+              onClick={cancelNavigation}
               aria-current={isPortfolioRoute ? "page" : undefined}
               className={`
                 ${navLinkClass}
-                ${isPortfolioRoute ? "opacity-100" : "opacity-40"}
+                ${
+                  isPortfolioRoute && !isLeavingHome
+                    ? "opacity-100"
+                    : "opacity-40"
+                }
               `}
             >
               Home
@@ -311,11 +379,27 @@ export default function Navbar() {
 
             <Link
               href="/services"
+              onNavigate={(event) => {
+                const isDesktop = window.matchMedia(
+                  "(min-width: 1024px)",
+                ).matches;
+
+                if (!isPortfolioRoute || !isDesktop || reducedMotion) {
+                  return;
+                }
+
+                event.preventDefault();
+                navigateToServices();
+              }}
               aria-current={isServicesRoute ? "page" : undefined}
               className={`
                 ${navLinkClass}
                 col-start-3 justify-self-end
-                ${isServicesRoute ? "opacity-100" : "opacity-40"}
+                ${
+                  isServicesRoute || isLeavingHome
+                    ? "opacity-100"
+                    : "opacity-40"
+                }
               `}
             >
               Services

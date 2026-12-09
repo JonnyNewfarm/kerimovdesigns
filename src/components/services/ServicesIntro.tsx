@@ -68,14 +68,13 @@ export default function ServicesIntro() {
   const remainingText = words.slice(5).join(" ");
 
   const textClassName = `
-    font-bold
+    font-semibold
     text-[clamp(16px,5.2vw,23px)]
     leading-[1.02]
     tracking-[-0.015em]
     md:text-[clamp(32px,3.6vw,64px)]
     md:leading-[0.94]
     md:tracking-[-0.015em]
-    text-balance
     [&_span]:indent-0
   `;
 
