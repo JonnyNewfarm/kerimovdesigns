@@ -64,8 +64,8 @@ export default function ServicesIntro() {
 
   const words = firstParagraph.split(/\s+/);
 
-  const firstLine = words.slice(0, 5).join(" ");
-  const remainingText = words.slice(5).join(" ");
+  const firstLine = words.slice(0, 6).join(" ");
+  const remainingText = words.slice(6).join(" ");
 
   const textClassName = `
     font-semibold
@@ -111,7 +111,7 @@ export default function ServicesIntro() {
         <p
           className={`
             ${textClassName}
-            ml-[24%]
+            ml-[16.5%]           
             whitespace-nowrap
           `}
         >
