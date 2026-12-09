@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { motion, type Variants } from "framer-motion";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 
-const defaultEase = [0.22, 1, 0.36, 1] as const;
+const defaultEase = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 type TextRevealProps = {
   children: React.ReactNode;
@@ -40,7 +40,35 @@ export default function TextReveal({
   active = true,
   htmlFor,
 }: TextRevealProps) {
-  const MotionTag = motion[as] as any;
+  const elementRef = useRef<HTMLElement>(null);
+
+  const reducedMotion = useReducedMotion();
+
+  const [mounted, setMounted] = useState(false);
+
+  const inView = useInView(elementRef, {
+    once,
+    amount,
+  });
+
+  useEffect(() => {
+    if (viewport) return;
+
+    let secondFrame = 0;
+
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        setMounted(true);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [viewport]);
+
+  const visible = active && (reducedMotion || (viewport ? inView : mounted));
 
   const text = useMemo(() => {
     return React.Children.toArray(children)
@@ -75,67 +103,58 @@ export default function TextReveal({
   const resolvedRotate =
     rotate ?? (mode === "lines" ? 2.5 : mode === "chars" ? 0 : 1.5);
 
-  const containerVariants: Variants = {
-    hidden: {},
-    visible: {
-      transition: {
-        delayChildren: delay,
-        staggerChildren: resolvedStagger,
-      },
+  const translateY = typeof y === "number" ? `${y}px` : y;
+
+  return React.createElement(
+    as,
+    {
+      ref: elementRef,
+      className,
+      ...(as === "label" ? { htmlFor } : {}),
     },
-  };
+    items.map((item, index) => {
+      const isSpaceChar = mode === "chars" && item === " ";
 
-  const itemVariants: Variants = {
-    hidden: {
-      y,
-      opacity: 0,
-      rotate: resolvedRotate,
-      ...(blur > 0 ? { filter: `blur(${blur}px)` } : {}),
-    },
-    visible: {
-      y: 0,
-      opacity: 1,
-      rotate: 0,
-      ...(blur > 0 ? { filter: "blur(0px)" } : {}),
-      transition: {
-        duration: resolvedDuration,
-        ease: defaultEase,
-      },
-    },
-  };
+      const itemDelay =
+        visible && !reducedMotion ? delay + index * resolvedStagger : 0;
 
-  const controlledAnimation = active ? "visible" : "hidden";
+      return (
+        <span
+          key={`${item}-${index}`}
+          className={
+            mode === "lines"
+              ? "block overflow-visible"
+              : "inline-block overflow-visible align-top"
+          }
+          style={{
+            opacity: visible ? 1 : 0,
 
-  return (
-    <MotionTag
-      htmlFor={as === "label" ? htmlFor : undefined}
-      variants={containerVariants}
-      initial="hidden"
-      animate={!viewport ? controlledAnimation : undefined}
-      whileInView={viewport && active ? "visible" : undefined}
-      viewport={viewport ? { once, amount } : undefined}
-      className={className}
-    >
-      {items.map((item, index) => {
-        const isSpaceChar = mode === "chars" && item === " ";
+            transform:
+              visible || reducedMotion
+                ? "translate3d(0, 0, 0) rotate(0deg)"
+                : `translate3d(0, ${translateY}, 0) rotate(${resolvedRotate}deg)`,
 
-        return (
-          <span
-            key={`${item}-${index}`}
-            className={
-              mode === "lines"
-                ? "block overflow-visible"
-                : "inline-block overflow-visible align-top"
-            }
-          >
-            <motion.span variants={itemVariants} className="inline-block">
-              {isSpaceChar ? "\u00A0" : item}
+            transitionProperty:
+              blur > 0 ? "transform, opacity, filter" : "transform, opacity",
 
-              {mode === "words" && index !== items.length - 1 ? "\u00A0" : null}
-            </motion.span>
-          </span>
-        );
-      })}
-    </MotionTag>
+            transitionDuration: reducedMotion ? "0s" : `${resolvedDuration}s`,
+
+            transitionDelay: `${itemDelay}s`,
+
+            transitionTimingFunction: defaultEase,
+
+            ...(blur > 0
+              ? {
+                  filter: visible || reducedMotion ? "none" : `blur(${blur}px)`,
+                }
+              : {}),
+          }}
+        >
+          {isSpaceChar ? "\u00A0" : item}
+
+          {mode === "words" && index !== items.length - 1 ? "\u00A0" : null}
+        </span>
+      );
+    }),
   );
 }
