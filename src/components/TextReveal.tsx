@@ -124,8 +124,8 @@ export default function TextReveal({
             key={`${item}-${index}`}
             className={
               mode === "lines"
-                ? "block overflow-hidden"
-                : "inline-block overflow-hidden align-top"
+                ? "block overflow-visible"
+                : "inline-block overflow-visible align-top"
             }
           >
             <motion.span variants={itemVariants} className="inline-block">

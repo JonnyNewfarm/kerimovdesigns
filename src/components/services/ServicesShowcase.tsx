@@ -16,7 +16,6 @@ const SERVICE_TITLES = [
 
 export default function ServicesShowcase() {
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
-
   const progressRef = useRef(0);
 
   useEffect(() => {
@@ -26,7 +25,6 @@ export default function ServicesShowcase() {
       frame = 0;
 
       const mobile = window.innerWidth < 768;
-
       const anchor = window.innerHeight * (mobile ? 0.7 : 0.5);
 
       const positions = textRefs.current.map((element) => {
@@ -88,7 +86,6 @@ export default function ServicesShowcase() {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-
       window.removeEventListener("resize", onScroll);
 
       if (frame) {
@@ -107,7 +104,6 @@ export default function ServicesShowcase() {
         grid-cols-1
         items-start
         px-[5%]
-
         md:grid-cols-[minmax(0,30%)_minmax(0,1fr)]
         md:gap-x-[7%]
         md:px-[1.8%]
@@ -126,7 +122,6 @@ export default function ServicesShowcase() {
           items-center
           justify-center
           bg-dark
-
           md:h-svh
           md:justify-start
         "
@@ -148,7 +143,6 @@ export default function ServicesShowcase() {
               min-h-[70svh]
               items-center
               py-12
-
               md:min-h-svh
               md:py-24
             "
@@ -157,11 +151,10 @@ export default function ServicesShowcase() {
               className="
                 w-full
                 font-bold
-                uppercase
+                normal-case
                 text-[clamp(24px,6vw,36px)]
                 leading-[1]
                 tracking-[-0.025em]
-
                 md:max-w-[94%]
                 md:text-[clamp(26px,3.2vw,54px)]
               "
@@ -170,16 +163,16 @@ export default function ServicesShowcase() {
 
               <span
                 className="
-                  inline-block
-                  w-[24%]
-                  pr-3
-                  pt-[0.15em]
-                  align-top
-                  font-medium
-                  text-[0.34em]
-                  leading-[1.15]
-                  tracking-normal
-                "
+    inline-block
+    w-[24%]
+    pr-3
+   align-baseline
+    font-medium
+    uppercase
+    text-[0.34em]
+    leading-[1.15]
+    tracking-normal
+  "
               >
                 {"title" in section && typeof section.title === "string"
                   ? section.title

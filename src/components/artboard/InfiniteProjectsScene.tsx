@@ -33,8 +33,8 @@ import { useInfiniteProjectControls } from "./infinite-projects/useInfiniteProje
 import type { ActivePlane, Props } from "./infinite-projects/types";
 
 import SceneImageReveal from "./scene/SceneImageReveal";
-import HeroIntro from "./hero/HeroIntro";
 import ProjectIntro from "./infinite-projects/ProjectIntro";
+import { setSceneRevealReady } from "../sceneRevealState";
 
 export type { InfiniteProject } from "./infinite-projects/types";
 
@@ -100,8 +100,17 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     };
   }, []);
 
+  useEffect(() => {
+    setSceneRevealReady(false);
+
+    return () => {
+      setSceneRevealReady(false);
+    };
+  }, []);
+
   const handleImageRevealStart = useCallback(() => {
     setImageRevealStarted(true);
+    setSceneRevealReady(true);
   }, []);
 
   const handleThreeReady = useCallback(() => {
@@ -519,8 +528,6 @@ export default function InfiniteProjectsScene({ projects }: Props) {
           </Suspense>
         </Canvas>
       )}
-
-      <HeroIntro visible={imageRevealStarted && !selected && !closing} />
 
       {/* STATIC PORTRAIT */}
       <motion.div

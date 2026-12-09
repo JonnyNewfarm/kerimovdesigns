@@ -60,9 +60,8 @@ export default function ServicesContact() {
         className="
           w-full
           font-bold
-          uppercase
           text-[clamp(24px,6vw,36px)]
-          leading-[1.05]
+          leading-[0.95]
           tracking-[-0.025em]
           md:w-[58%]
           md:text-[clamp(30px,3.3vw,60px)]
@@ -88,7 +87,6 @@ export default function ServicesContact() {
           gap-2
           text-left
           font-bold
-          uppercase
           text-[15px]
           leading-none
           tracking-normal

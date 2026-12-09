@@ -98,7 +98,7 @@ export default function ServicesFooter() {
           lg:items-end
           lg:gap-8
           lg:px-[1.8%]
-          lg:pb-10
+          lg:pb-5
           lg:pt-12
           lg:text-[22px]
           lg:font-medium

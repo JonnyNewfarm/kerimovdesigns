@@ -7,7 +7,7 @@ export const SECTIONS = [
     title: "Visual Identities",
     src: "/visual-identity.jpg",
     description:
-  "Through typography, color and composition, I create visual identities that express the character and personality of each individual brand.",
+  "Through type and color, I develop visual identities that capture the unique character and personality of each brand.",
   },
   {
     title: "Logo Design",
@@ -25,7 +25,7 @@ export const SECTIONS = [
     title: "Motion",
     src: "/anim.mp4",
     description:
-      "Exploring how motion can add character, energy and an entirely new dimension to visual communication.",
+      "I bring ideas to life through motion, combining rhythm and timing with a playful sense of movement.",
   },
   {
     title: "Editorial Design",
