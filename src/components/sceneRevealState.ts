@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 let ready = false;
+let leaving = false;
 
 const listeners = new Set<() => void>();
 
@@ -10,6 +11,14 @@ export function setSceneRevealReady(value: boolean) {
   ready = value;
 
   listeners.forEach((listener) => listener());
+}
+
+export function setSceneRevealLeaving(value: boolean) {
+  leaving = value;
+}
+
+export function getSceneRevealLeaving() {
+  return leaving;
 }
 
 function subscribe(listener: () => void) {

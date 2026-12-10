@@ -5,14 +5,17 @@ import { motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import LocalTime from "../LocalTime";
-import { useSceneRevealReady } from "../sceneRevealState";
+import {
+  setSceneRevealLeaving,
+  useSceneRevealReady,
+} from "../sceneRevealState";
 
 const LINKEDIN_URL = "https://www.linkedin.com/in/rustam-kerimov-75bb5a331/";
 const INSTAGRAM_URL = "https://www.instagram.com/kerimov.designs/";
 const EMAIL_ADDRESS = "rustam-98@hotmail.com";
 
 const NAVIGATION_DELAY = 300;
-
+const HOME_EXIT_DELAY = 650;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 function Reveal({
@@ -147,8 +150,11 @@ export default function Navbar() {
 
   useEffect(() => {
     setIsLeavingHome(false);
+    setSceneRevealLeaving(false);
 
     return () => {
+      setSceneRevealLeaving(false);
+
       if (navigationTimeoutRef.current !== null) {
         clearTimeout(navigationTimeoutRef.current);
         navigationTimeoutRef.current = null;
@@ -168,20 +174,31 @@ export default function Navbar() {
     if (navigationTimeoutRef.current !== null) {
       clearTimeout(navigationTimeoutRef.current);
       navigationTimeoutRef.current = null;
+
       setIsLeavingHome(false);
+      setSceneRevealLeaving(false);
     }
   };
 
   const navigateToServices = () => {
     if (isLeavingHome) return;
 
+    const leavingHome = pathname === "/";
+
     setIsLeavingHome(true);
 
-    navigationTimeoutRef.current = setTimeout(() => {
-      navigationTimeoutRef.current = null;
+    if (leavingHome) {
+      setSceneRevealLeaving(true);
+    }
 
-      router.push("/services");
-    }, NAVIGATION_DELAY);
+    navigationTimeoutRef.current = setTimeout(
+      () => {
+        navigationTimeoutRef.current = null;
+
+        router.push("/services");
+      },
+      leavingHome ? HOME_EXIT_DELAY : NAVIGATION_DELAY,
+    );
   };
 
   const copyEmail = async () => {
