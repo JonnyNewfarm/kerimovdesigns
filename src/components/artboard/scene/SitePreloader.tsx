@@ -300,7 +300,7 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
             items-center
             justify-center
             overflow-hidden
-            bg-[#0a0b09]
+            bg-[#020302]
             text-[#e7e3dd]
           "
           role="status"
