@@ -7,6 +7,8 @@ import {
   type Variants,
 } from "framer-motion";
 
+import { useId, useState } from "react";
+
 import type { ActivePlane, InfiniteProject } from "./types";
 
 type Props = {
@@ -173,6 +175,84 @@ function InlineInfoField({
   );
 }
 
+function DescriptionField({
+  description,
+  reducedMotion,
+  onMenuHoverChange,
+}: {
+  description: string;
+  reducedMotion: boolean;
+  onMenuHoverChange: (hovered: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <motion.div
+      variants={sectionVariants}
+      className="pointer-events-auto relative shrink-0"
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse") return;
+        setOpen(true);
+        onMenuHoverChange(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "mouse") return;
+        setOpen(false);
+        onMenuHoverChange(false);
+      }}
+      onFocus={() => onMenuHoverChange(true)}
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        setOpen(false);
+        onMenuHoverChange(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={(event) => {
+          if (event.detail > 0 && window.matchMedia("(hover: hover)").matches) {
+            setOpen(true);
+          } else {
+            setOpen((previous) => !previous);
+          }
+        }}
+        className="block cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-left text-[clamp(13px,1.1vw,19px)] font-medium leading-[1.3] text-[#e7e3dd]"
+      >
+        <RevealText
+          text="Description"
+          stagger={0}
+          reducedMotion={reducedMotion}
+        />{" "}
+        <span className="inline-block text-[0.85em]">
+          <RevealText text="[+]" stagger={0} reducedMotion={reducedMotion} />
+        </span>
+      </button>
+
+      <div
+        id={panelId}
+        aria-hidden={!open}
+        className={`absolute left-0 top-full z-40 w-[min(85vw,420px)] pt-2 md:w-[clamp(280px,24vw,440px)] ${
+          open ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        <motion.div
+          initial={false}
+          animate={{ opacity: open ? 1 : 0, y: open ? 0 : -4 }}
+          transition={{ duration: reducedMotion ? 0 : 0.2, ease }}
+          className="border border-[#e7e3dd]/80 bg-[#000000] px-5 py-4"
+        >
+          <p className="text-[clamp(12px,0.95vw,17px)] font-normal leading-[1.45] tracking-[-0.01em] text-[#e7e3dd]">
+            {description}
+          </p>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function ProjectDetailsInfo({
   selected,
   closing,
@@ -184,6 +264,13 @@ export default function ProjectDetailsInfo({
   onMenuHoverChange,
 }: Props) {
   const reducedMotion = useReducedMotion() ?? false;
+
+  const description =
+    project &&
+    "description" in project &&
+    typeof project.description === "string"
+      ? project.description.trim()
+      : "";
 
   const thumbnails = project
     ? [
@@ -225,24 +312,26 @@ export default function ProjectDetailsInfo({
             text-[#e7e3dd]
           "
         >
-          {/* YEAR & TOOLS — TOP LEFT */}
+          {/* DESCRIPTION, YEAR & TOOLS — TOP LEFT */}
 
-          {(project.type?.trim() || project.tools?.trim()) && (
+          {(description || project.type?.trim() || project.tools?.trim()) && (
             <motion.div
               variants={sectionVariants}
               className="
-                absolute
-                left-[5%]
-                top-[2.5%]
-                z-30
-                flex
-                max-w-[75%]
-                gap-x-4
-                gap-y-1
-                md:left-[1.8%]
-                md:gap-x-8
+                absolute left-[5%] top-[2.5%] z-30
+                flex max-w-[75%] flex-wrap items-baseline
+                gap-x-4 gap-y-1
+                md:left-[1.8%] md:gap-x-12
               "
             >
+              {description && (
+                <DescriptionField
+                  description={description}
+                  reducedMotion={reducedMotion}
+                  onMenuHoverChange={onMenuHoverChange}
+                />
+              )}
+
               {project.type?.trim() && (
                 <InlineInfoField
                   label="Year -"
