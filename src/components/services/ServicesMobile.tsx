@@ -63,8 +63,8 @@ export default function ServicesMobile() {
                     : 1,
               }}
               transition={{
-                duration: reducedMotion ? 0 : 0.85,
-                ease: [0.16, 1, 0.3, 1],
+                duration: reducedMotion ? 0 : 1.2,
+                ease: [0.4, 0, 0.2, 1],
               }}
               className="relative w-full overflow-hidden"
             >

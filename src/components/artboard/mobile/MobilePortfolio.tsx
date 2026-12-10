@@ -598,7 +598,8 @@ function MobileHome({
 }
 function MobileProject({ project }: { project: InfiniteProject }) {
   const images = mediaForProject(project);
-
+  const reducedMotion = useReducedMotion();
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   return (
     <article className="pb-16 pt-[clamp(72px,21.5vw,96px)]">
       <header className="mb-5">
@@ -616,7 +617,7 @@ function MobileProject({ project }: { project: InfiniteProject }) {
       {/* PROJECT MEDIA */}
       <div className="space-y-3">
         {images.map((src, index) => (
-          <img
+          <motion.img
             key={src}
             src={src}
             alt={`${project.title} — work ${index + 1}`}
@@ -624,9 +625,36 @@ function MobileProject({ project }: { project: InfiniteProject }) {
             loading={index < 3 ? "eager" : "lazy"}
             fetchPriority={index === 0 ? "high" : "auto"}
             decoding="async"
+            initial={index < 2 && !reducedMotion ? { opacity: 0 } : false}
+            animate={{
+              opacity:
+                index < 2 && !loadedImages[src] && !reducedMotion ? 0 : 1,
+            }}
+            transition={{
+              duration: reducedMotion ? 0 : 1.2,
+              ease: [0.4, 0, 0.2, 1],
+            }}
+            onLoad={
+              index < 2
+                ? () =>
+                    setLoadedImages((prev) =>
+                      prev[src] ? prev : { ...prev, [src]: true },
+                    )
+                : undefined
+            }
+            ref={
+              index < 2
+                ? (image) => {
+                    if (image?.complete && image.naturalWidth > 0) {
+                      setLoadedImages((prev) =>
+                        prev[src] ? prev : { ...prev, [src]: true },
+                      );
+                    }
+                  }
+                : undefined
+            }
           />
         ))}
-
         {project.srcVideo?.trim() && (
           <video
             className="pointer-events-none block h-auto w-full bg-black"
