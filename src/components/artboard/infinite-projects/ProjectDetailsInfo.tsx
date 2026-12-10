@@ -242,7 +242,7 @@ function DescriptionField({
           initial={false}
           animate={{ opacity: open ? 1 : 0, y: open ? 0 : -4 }}
           transition={{ duration: reducedMotion ? 0 : 0.2, ease }}
-          className="border border-[#e7e3dd]/80 bg-[#000000] px-5 py-4"
+          className="border border-[#e7e3dd]/80 bg-[#101010] px-5 py-4"
         >
           <p className="text-[clamp(12px,0.95vw,17px)] font-normal leading-[1.45] tracking-[-0.01em] text-[#e7e3dd]">
             {description}
