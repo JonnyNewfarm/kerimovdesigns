@@ -3,17 +3,14 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CustomEase } from "gsap/CustomEase";
 
 import { INTRO } from "./servicesData";
 
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(SplitText, ScrollTrigger, CustomEase);
 
-gsap.registerPlugin(SplitText, ScrollTrigger);
-
-const DURATION = 1.3;
-const STAGGER = 0.045;
-const DELAY = 0.05;
-const EASE = "power3.out";
+CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 export default function ServicesIntro() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -23,11 +20,6 @@ export default function ServicesIntro() {
   const firstParagraph = splitAt !== -1 ? INTRO.slice(0, splitAt) : INTRO;
 
   const secondParagraph = splitAt !== -1 ? INTRO.slice(splitAt).trim() : "";
-
-  const words = firstParagraph.split(/\s+/);
-
-  const firstLine = words.slice(0, 6).join(" ");
-  const remainingText = words.slice(6).join(" ");
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -49,64 +41,81 @@ export default function ServicesIntro() {
           section.querySelectorAll<HTMLElement>("[data-reveal]"),
         ).filter((element) => element.getClientRects().length > 0);
 
-        const splits: SplitText[] = [];
+        if (!targets.length) return;
 
-        let lineOffset = 0;
+        const split = SplitText.create(targets, {
+          type: "lines",
+          mask: "lines",
+          linesClass: "reveal-line",
+          autoSplit: true,
 
-        targets.forEach((element) => {
-          const delay = lineOffset * STAGGER;
+          onSplit(self) {
+            const isDesktop = context.conditions?.desktop;
 
-          const split = SplitText.create(element, {
-            type: "lines",
-            mask: "lines",
-            linesClass: "reveal-line",
-            autoSplit: true,
+            self.lines.forEach((element) => {
+              const line = element as HTMLElement;
+              const mask = line.parentElement;
 
-            onSplit(self) {
-              if (element.hasAttribute("data-indent")) {
-                self.lines.forEach((line, index) => {
-                  (line as HTMLElement).style.textIndent =
-                    index === 0 ? "22%" : "0";
-                });
-              }
+              if (!mask) return;
 
-              return gsap.fromTo(
-                self.lines,
-                {
-                  yPercent: 110,
-                },
-                {
-                  yPercent: 0,
-                  duration: DURATION,
-                  stagger: STAGGER,
-                  delay: DELAY + delay,
-                  ease: EASE,
-                  immediateRender: true,
+              const paragraph = mask.parentElement;
 
-                  onComplete: () => {
-                    gsap.set(self.masks, {
-                      overflow: "visible",
-                    });
-                  },
+              const isFirst = !mask.previousElementSibling;
+              const isLast = !mask.nextElementSibling;
 
-                  scrollTrigger: {
-                    trigger: targets[0],
-                    start: "top 95%",
-                    once: true,
-                  },
-                },
-              );
-            },
-          });
+              const lineHeight = isDesktop ? "1.24" : "1.32";
 
-          splits.push(split);
-          lineOffset += split.lines.length;
+              // LINE HEIGHT & RENDERING
+
+              line.style.lineHeight = lineHeight;
+              line.style.willChange = "transform";
+              line.style.backfaceVisibility = "hidden";
+
+              // MASK
+
+              mask.style.lineHeight = lineHeight;
+              mask.style.overflow = "hidden";
+
+              mask.style.marginTop = isFirst ? "-0.15em" : "-0.3em";
+
+              mask.style.marginBottom = isLast ? "-0.15em" : "0";
+
+              // FIRST LINE INDENTATION
+
+              mask.style.textIndent = "0";
+
+              line.style.textIndent =
+                paragraph?.hasAttribute("data-indent") && isFirst
+                  ? isDesktop
+                    ? "16.5%"
+                    : "22%"
+                  : "0";
+            });
+
+            // DOT HINGS REVEAL
+
+            return gsap.from(self.lines, {
+              force3D: true,
+              yPercent: 100,
+              duration: 1.25,
+              stagger: 0.1,
+              delay: 0,
+              ease: "services-unmask",
+              immediateRender: true,
+
+              scrollTrigger: {
+                trigger: targets[0],
+                start: "top 80%",
+                once: true,
+              },
+            });
+          },
         });
 
         ScrollTrigger.refresh();
 
         return () => {
-          splits.forEach((split) => split.revert());
+          split.revert();
         };
       },
     );
@@ -123,7 +132,6 @@ export default function ServicesIntro() {
     md:text-[clamp(32px,3.6vw,64px)]
     md:leading-[0.94]
     md:tracking-[-0.015em]
-
   `;
 
   return (
@@ -142,7 +150,7 @@ export default function ServicesIntro() {
         md:pb-[17vw]
       "
     >
-      {/* FIRST PARAGRAPH — MOBILE */}
+      {/* FIRST PARAGRAPH */}
 
       <p
         data-reveal
@@ -151,38 +159,13 @@ export default function ServicesIntro() {
           ${textClassName}
           w-full
           indent-[22%]
-          md:hidden
+
+          md:indent-[16.5%]
+          md:tracking-[-0.03em]!
         `}
       >
         {firstParagraph}
       </p>
-
-      {/* FIRST PARAGRAPH — DESKTOP */}
-
-      <div className="hidden md:block">
-        <p
-          data-reveal
-          className={`
-            ${textClassName}
-            ml-[16.5%]
-            whitespace-nowrap
-          `}
-        >
-          {firstLine}
-        </p>
-
-        <p
-          data-reveal
-          className={`
-            ${textClassName}
-            w-full
-            text-wrap
-            md:tracking-[-0.03em]!
-          `}
-        >
-          {remainingText}
-        </p>
-      </div>
 
       {/* SECOND PARAGRAPH */}
 
@@ -193,6 +176,7 @@ export default function ServicesIntro() {
             ${textClassName}
             mt-3
             w-full
+
             md:mt-[2vw]
             md:w-[82%]
           `}
