@@ -45,7 +45,6 @@ export default function ServicesContact() {
       className="
         mx-auto
         w-full
-        max-w-[1700px]
         px-[5%]
         pt-24
         pb-32

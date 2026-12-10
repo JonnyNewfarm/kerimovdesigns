@@ -140,15 +140,14 @@ export default function ServicesIntro() {
       className="
         mx-auto
         w-full
-        max-w-[1700px]
         px-[5%]
         pt-28
         pb-24
 
         md:px-[1.8%]
         md:pt-[12vw]
-        md:pb-[17vw]
-      "
+md:pb-[6vw]
+lg:pb-[17vw]      "
     >
       {/* FIRST PARAGRAPH */}
 

@@ -107,7 +107,6 @@ export default function ServicesShowcase() {
         mx-auto
         grid
         w-full
-        max-w-[1700px]
         grid-cols-1
         items-start
         px-[5%]
@@ -130,8 +129,8 @@ export default function ServicesShowcase() {
           items-center
           justify-center
           bg-dark
-          md:h-svh
-          md:justify-start
+md:h-[60svh]
+lg:h-svh          md:justify-start
         "
       >
         {shouldMountMedia && <ServicesMorphImage progressRef={progressRef} />}
@@ -151,8 +150,10 @@ export default function ServicesShowcase() {
               min-h-[70svh]
               items-center
               py-12
-              md:min-h-svh
-              md:py-24
+             md:min-h-[60svh]
+md:py-12
+lg:min-h-svh
+lg:py-24
             "
           >
             <p

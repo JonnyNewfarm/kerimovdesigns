@@ -241,9 +241,9 @@ export default function Navbar() {
         pb-4
         pt-6
         text-color
-        lg:px-[1.8%]
-        lg:pb-0
-        lg:pt-[18px]
+        md:px-[1.8%]
+        md:pb-0
+        md:pt-[18px]
       "
     >
       <div
@@ -253,38 +253,27 @@ export default function Navbar() {
           grid-cols-6
           items-start
           gap-x-3
-          lg:grid-cols-12
+          md:grid-cols-12
           lg:gap-x-5
           ${baseText}
         `}
       >
-        {/* BRAND — DESKTOP */}
+        {/* BRAND — DESKTOP & TABLET */}
 
         <Reveal
           delay={0}
           className="
             hidden
-            lg:col-start-1
+            md:col-start-1
+            md:col-span-9
+            md:block
             lg:col-span-6
-            lg:block
           "
         >
           <BrandTitle
             isHome={isPortfolioRoute && sceneReady && !isLeavingHome}
             onHomeClick={cancelNavigation}
           />
-        </Reveal>
-
-        {/* NAME — MOBILE */}
-
-        <Reveal delay={0} className="col-span-3 lg:hidden">
-          <Link
-            href="/"
-            onClick={cancelNavigation}
-            className="whitespace-nowrap"
-          >
-            Rustam Kerimov
-          </Link>
         </Reveal>
 
         {/* LOCATION */}
@@ -360,24 +349,30 @@ export default function Navbar() {
         <Reveal
           delay={0.24}
           className="
-            col-start-4
-            col-span-3
+            col-start-1
+            col-span-6
+            md:col-start-10
+            md:col-span-3
+            md:justify-self-end
             lg:col-start-12
             lg:col-span-1
-            lg:justify-self-end
           "
         >
           <div
             className="
-              grid
-              grid-cols-3
-              items-start
-              gap-x-3
-              lg:flex
-              lg:flex-col
-              lg:gap-x-0
+              flex
+              w-full
+              items-baseline
+              justify-start
+              gap-x-[0.25em]
+              md:w-auto
+              md:flex-col
+              md:items-start
+              md:gap-x-0
             "
           >
+            {/* INDEX */}
+
             <Link
               href="/"
               onClick={cancelNavigation}
@@ -391,15 +386,19 @@ export default function Navbar() {
                 }
               `}
             >
-              Home
+              Index
+              <span aria-hidden="true" className="md:hidden">
+                ,
+              </span>
             </Link>
+
+            {/* SERVICES */}
 
             <Link
               href="/services"
               onNavigate={(event) => {
-                const isDesktop = window.matchMedia(
-                  "(min-width: 1024px)",
-                ).matches;
+                const isDesktop =
+                  window.matchMedia("(min-width: 768px)").matches;
 
                 if (!isPortfolioRoute || !isDesktop || reducedMotion) {
                   return;
@@ -411,7 +410,6 @@ export default function Navbar() {
               aria-current={isServicesRoute ? "page" : undefined}
               className={`
                 ${navLinkClass}
-                col-start-3 justify-self-end
                 ${
                   isServicesRoute || isLeavingHome
                     ? "opacity-100"

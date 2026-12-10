@@ -83,7 +83,6 @@ export default function ServicesFooter() {
         className="
           mx-auto
           grid w-full
-          max-w-[1700px]
           grid-cols-2
           items-start
           gap-x-3
