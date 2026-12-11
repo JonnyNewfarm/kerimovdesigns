@@ -61,7 +61,7 @@ export default function ServicesIntro() {
 
         md:px-[1.8%]
         md:pt-[clamp(110px,11vw,200px)]
-        md:pb-[1.8vw]
+        md:pb-[1.vw]
       "
     >
       {/* INTRO */}
