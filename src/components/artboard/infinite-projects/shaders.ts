@@ -11,8 +11,28 @@ export const VERTEX_SHADER = `
   void main() {
     vUv = uv;
 
+    // FLAT GALLERY IMAGES
+    // Skip deformation when no animation is active.
+
+    if (
+      uHover == 0.0 &&
+      uEdgeBend == 0.0 &&
+      uTransitionBend == 0.0 &&
+      uMorph == 0.0 &&
+      uCoverReturn == 0.0 &&
+      all(equal(uPointer, vec2(0.0))) &&
+      all(equal(uMotion, vec2(0.0)))
+    ) {
+      gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+
+      return;
+    }
+
     vec3 p = position;
-    vec2 q = p.xy / uImageSize + 0.5;
+    vec2 q = uv;
 
     float sx = sin(q.x * PI);
     float sy = sin(q.y * PI);
@@ -173,7 +193,6 @@ export const VERTEX_SHADER = `
     gl_Position.xy += openingOffset * gl_Position.w;
   }
 `;
-
 export const FRAGMENT_SHADER = `
   uniform sampler2D uTexture;
   uniform sampler2D uNextTexture;

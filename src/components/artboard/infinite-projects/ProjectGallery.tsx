@@ -131,6 +131,7 @@ export default function ProjectGallery({
   );
 
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  const groupRef = useRef<THREE.Group>(null);
 
   const currentScroll = useRef(0);
 
@@ -141,7 +142,6 @@ export default function ProjectGallery({
   const hoveredPlane = useRef<ActivePlane | null>(null);
   const hoverValues = useRef<number[]>([]);
   const transitionStart = useRef<PlaneStart | null>(null);
-
   const screenCorner = useRef(new THREE.Vector3());
   const activeOutline = useRef<number[]>([]);
 
@@ -152,7 +152,6 @@ export default function ProjectGallery({
       if (points.length < 6) return false;
 
       let inside = false;
-
       const n = points.length / 2;
 
       for (let i = 0, j = n - 1; i < n; j = i++) {
@@ -178,8 +177,6 @@ export default function ProjectGallery({
   const { videoElementRef, videoTextureRef, videoPlayRequestedRef } =
     useProjectVideo(selected, projects);
 
-  // Reuse cached textures without forcing another GPU upload.
-
   useEffect(() => {
     textures.forEach((texture) => {
       if (
@@ -192,6 +189,10 @@ export default function ProjectGallery({
       }
     });
   }, [textures]);
+
+  // ========================================
+  // GALLERY LAYOUT
+  // ========================================
 
   const { planes, totalWidth } = useMemo(() => {
     const gap = size.width * (mobile ? 0.035 : 0.012);
@@ -214,7 +215,6 @@ export default function ProjectGallery({
         (mobile ? MOBILE_HEIGHT_SCALE : 1);
 
       const width = height * ratio;
-
       const x = cursor + width / 2;
 
       cursor += width + gap;
@@ -243,6 +243,14 @@ export default function ProjectGallery({
       totalWidth,
     };
   }, [coverTextures, size.width, size.height, mobile]);
+
+  const meshIndexByKey = useMemo(
+    () =>
+      new Map<string, number>(
+        planes.map((plane, index) => [`${plane.index}-${plane.copy}`, index]),
+      ),
+    [planes],
+  );
 
   // ========================================
   // GALLERY HIT TEST
@@ -319,15 +327,25 @@ export default function ProjectGallery({
   ]);
 
   // ========================================
-  // SHADER UNIFORMS
+  // STABLE SHADER UNIFORMS
   // ========================================
+
+  const uniformCache = useRef(
+    new Map<string, THREE.ShaderMaterial["uniforms"]>(),
+  );
 
   const planeUniforms = useMemo(
     () =>
       planes.map((plane) => {
+        const key = `${plane.index}-${plane.copy}`;
+
+        const cached = uniformCache.current.get(key);
+
+        if (cached) return cached;
+
         const texture = coverTextures[plane.index];
 
-        return {
+        const uniforms = {
           uTexture: {
             value: texture,
           },
@@ -424,6 +442,10 @@ export default function ProjectGallery({
             value: 1,
           },
         };
+
+        uniformCache.current.set(key, uniforms);
+
+        return uniforms;
       }),
     [planes, coverTextures],
   );
@@ -442,7 +464,22 @@ export default function ProjectGallery({
       return;
     }
 
-    // Reset scroll when the gallery mounts for a new visit.
+    const group = groupRef.current;
+
+    if (!group) return;
+
+    meshes.current.length = planes.length;
+    meshes.current.fill(null);
+
+    for (const child of group.children) {
+      if (!(child instanceof THREE.Mesh)) continue;
+
+      const index = meshIndexByKey.get(child.name);
+
+      if (index !== undefined) {
+        meshes.current[index] = child;
+      }
+    }
 
     if (!initialScrollSet.current) {
       initialScrollSet.current = true;
@@ -474,8 +511,6 @@ export default function ProjectGallery({
     if (justSelected) {
       focusedPlane.current = selected;
 
-      // Freeze the infinite-scroll position.
-
       scrollTarget.current = currentScroll.current;
 
       transitionStart.current = null;
@@ -500,7 +535,6 @@ export default function ProjectGallery({
     }
 
     const worldPerPixel = 1;
-
     const periodPixels = totalWidth / worldPerPixel;
 
     // Keep scroll values bounded during long sessions.
@@ -617,10 +651,7 @@ export default function ProjectGallery({
     }
 
     const t = smoothstep(rawProgress);
-
     const isClosing = closingRef.current;
-
-    // Use the existing closing bend profile in both directions.
 
     const bendStrength = -0.65;
 
@@ -684,6 +715,14 @@ export default function ProjectGallery({
 
       const uniforms = (mesh.material as THREE.ShaderMaterial).uniforms;
 
+      // Update existing uniforms without replacing them.
+
+      uniforms.uImageSize.value.set(plane.width, plane.height);
+
+      uniforms.uWorldScale.value = plane.height / 3.6;
+
+      uniforms.uCoverTexture.value = coverTextures[plane.index];
+
       const uniformPointer = uniforms.uPointer.value as THREE.Vector2;
 
       const uniformMotion = uniforms.uMotion.value as THREE.Vector2;
@@ -740,7 +779,6 @@ export default function ProjectGallery({
         if (fromTexture && toTexture) {
           uniforms.uTexture.value = fromTexture;
           uniforms.uNextTexture.value = toTexture;
-
           uniforms.uMorph.value = blend;
         }
 
@@ -898,13 +936,9 @@ export default function ProjectGallery({
 
         const finalX = 0;
 
-        // Stable horizontal direction for the movement.
-
         uniforms.uBendDirection.value = Math.sign(
           isClosing ? x - finalX : finalX - start.position.x,
         );
-
-        // Preserve closing depth.
 
         uniforms.uBendDepth.value = isClosing ? 1 : 0;
 
@@ -1161,7 +1195,6 @@ export default function ProjectGallery({
 
         if (activeIndex >= 0 && activeHover > 0.015) {
           const plane = planes[activeIndex];
-
           const mesh = meshes.current[activeIndex];
 
           if (mesh) {
@@ -1208,13 +1241,11 @@ export default function ProjectGallery({
   }, -1);
 
   return (
-    <group>
+    <group ref={groupRef}>
       {planes.map((plane, index) => (
         <mesh
           key={`${plane.index}-${plane.copy}`}
-          ref={(mesh) => {
-            meshes.current[index] = mesh;
-          }}
+          name={`${plane.index}-${plane.copy}`}
           frustumCulled={false}
           visible={false}
         >
