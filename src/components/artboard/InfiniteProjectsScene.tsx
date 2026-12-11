@@ -38,6 +38,21 @@ import { setSceneRevealReady } from "../sceneRevealState";
 
 export type { InfiniteProject } from "./infinite-projects/types";
 
+const CAMERA_OPTIONS = {
+  position: [0, 0, 1200] as [number, number, number],
+  fov: 38,
+  near: 0.1,
+  far: 20000,
+};
+
+const CANVAS_DPR: [number, number] = [1, 1.5];
+
+const GL_OPTIONS = {
+  antialias: true,
+  alpha: true,
+  powerPreference: "high-performance" as const,
+};
+
 const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
 
 function getProjectIdFromPath(pathname: string) {
@@ -54,7 +69,34 @@ function getProjectIdFromPath(pathname: string) {
 
 export default function InfiniteProjectsScene({ projects }: Props) {
   const pathname = usePathname();
+
   const isPortfolioRoute = pathname === "/" || pathname.startsWith("/project/");
+
+  // A visit changes only when entering or leaving the portfolio.
+  // Opening a project does not reset the Canvas.
+
+  const [canvasVisit, setCanvasVisit] = useState({
+    active: isPortfolioRoute,
+    id: 0,
+  });
+
+  const [paintedVisit, setPaintedVisit] = useState<number | null>(null);
+
+  if (canvasVisit.active !== isPortfolioRoute) {
+    setCanvasVisit({
+      active: isPortfolioRoute,
+      id: canvasVisit.id + 1,
+    });
+  }
+
+  const canvasVisible =
+    isPortfolioRoute && canvasVisit.active && paintedVisit === canvasVisit.id;
+
+  const handleCanvasPainted = useCallback((visitId: number) => {
+    setPaintedVisit((previous) =>
+      previous === null ? visitId : Math.max(previous, visitId),
+    );
+  }, []);
 
   const [currentPath, setCurrentPath] = useState(() => normalizePath(pathname));
 
@@ -102,13 +144,8 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     setThreeReady(true);
   }, []);
 
-  const initialPathRef = useRef(pathname);
-
-  const initialProjectIndexRef = useRef(
-    projects.findIndex(
-      (project) =>
-        String(project.id) === getProjectIdFromPath(initialPathRef.current),
-    ),
+  const initialProjectIndex = projects.findIndex(
+    (project) => String(project.id) === getProjectIdFromPath(pathname),
   );
 
   const lastOpenedPlaneRef = useRef<ActivePlane | null>(null);
@@ -191,22 +228,27 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     [handleHoverChange],
   );
 
-  // Clear scene-local interaction state while the Canvas is paused.
+  // CLEAR INTERACTION STATE WHILE ON SERVICES
+
   useEffect(() => {
     if (isPortfolioRoute) return;
 
     projectMediaTweenRef.current?.kill();
     projectMediaTweenRef.current = null;
+
     projectMediaJump.current = null;
     lastMousePosition.current = null;
+
     setIsOverProject(false);
     setProjectMenuHovered(false);
     setProjectNavIndex(0);
   }, [isPortfolioRoute]);
 
   // PROJECT DEEP LINKS
+
   useEffect(() => {
     if (!isPortfolioRoute) return;
+
     const targetProjectId = getProjectIdFromPath(currentPath);
 
     if (targetProjectId !== null) {
@@ -234,6 +276,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
         previous?.index === index ? previous : { index, copy: 0 };
 
       openProject(plane, false);
+
       return;
     }
 
@@ -280,10 +323,12 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     : 0;
 
   // PROJECT MEDIA NAVIGATION
+
   useEffect(() => {
     if (!isPortfolioRoute || !selected) {
       setProjectMenuHovered(false);
       setProjectNavIndex(0);
+
       return;
     }
 
@@ -488,52 +533,56 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       />
 
       {/* THREE.JS PROJECTS */}
+
       <Canvas
         frameloop={isPortfolioRoute ? "always" : "never"}
         className="!absolute !inset-0 !z-10"
-        camera={{
-          position: [0, 0, 1200],
-          fov: 38,
-          near: 0.1,
-          far: 20000,
+        style={{
+          opacity: canvasVisible ? 1 : 0,
         }}
-        dpr={[1, 1.5]}
-        gl={{
-          antialias: true,
-          alpha: true,
-          powerPreference: "high-performance",
-        }}
+        camera={CAMERA_OPTIONS}
+        dpr={CANVAS_DPR}
+        gl={GL_OPTIONS}
       >
         <PixelPerspectiveCamera />
 
-        <Suspense fallback={null}>
-          <ProjectGallery
-            projects={projects}
-            scrollTarget={scrollTarget}
-            selected={selected}
-            progress={progress}
-            onHoverChange={handleProjectHoverChange}
-            pressedPlaneRef={pressedPlaneRef}
-            titleRef={titleRef}
-            closingRef={closingRef}
-            profileActive={false}
-            backdropRef={backdropRef}
-            imageProgress={imageProgress}
-            mediaJump={projectMediaJump}
-            coverMorph={coverMorph}
-            imageHitTestRef={imageHitTestRef}
-            listHitTestRef={listHitTestRef}
-            pointerPositionRef={lastMousePosition}
-            initialProjectIndex={initialProjectIndexRef.current}
-          />
+        {/* Keep Canvas mounted, but reset the gallery on route return. */}
 
-          <SceneReadySignal onReady={handleThreeReady} />
+        {isPortfolioRoute && (
+          <Suspense key={canvasVisit.id} fallback={null}>
+            <ProjectGallery
+              projects={projects}
+              scrollTarget={scrollTarget}
+              selected={selected}
+              progress={progress}
+              onHoverChange={handleProjectHoverChange}
+              pressedPlaneRef={pressedPlaneRef}
+              titleRef={titleRef}
+              closingRef={closingRef}
+              profileActive={false}
+              backdropRef={backdropRef}
+              imageProgress={imageProgress}
+              mediaJump={projectMediaJump}
+              coverMorph={coverMorph}
+              imageHitTestRef={imageHitTestRef}
+              listHitTestRef={listHitTestRef}
+              pointerPositionRef={lastMousePosition}
+              initialProjectIndex={initialProjectIndex}
+            />
 
-          {isPortfolioRoute && <SceneImageReveal start={imageRevealStarted} />}
-        </Suspense>
+            <SceneReadySignal onReady={handleThreeReady} />
+
+            <SceneImageReveal
+              start={imageRevealStarted}
+              visitId={canvasVisit.id}
+              onFrameReady={handleCanvasPainted}
+            />
+          </Suspense>
+        )}
       </Canvas>
 
       {/* STATIC PORTRAIT */}
+
       <motion.div
         initial={{
           clipPath: "inset(100% 0 0 0)",
@@ -548,16 +597,16 @@ export default function InfiniteProjectsScene({ projects }: Props) {
           ease: [0.16, 1, 0.3, 1],
         }}
         className="
-    pointer-events-none
-    absolute
-    right-[5%]
-    top-[225px]
-    aspect-[4/5]
-    w-[clamp(104px,28vw,140px)]
-    lg:right-[3.1%]
-    lg:top-[150px]
-    lg:w-[clamp(150px,12vw,210px)]
-  "
+          pointer-events-none
+          absolute
+          right-[5%]
+          top-[225px]
+          aspect-[4/5]
+          w-[clamp(104px,28vw,140px)]
+          lg:right-[3.1%]
+          lg:top-[150px]
+          lg:w-[clamp(150px,12vw,210px)]
+        "
       >
         <motion.div
           className="relative hidden h-full w-full"
@@ -582,6 +631,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       </motion.div>
 
       {/* PROJECT TITLE */}
+
       <div
         className="
           pointer-events-none
@@ -604,6 +654,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       </div>
 
       {/* PROJECT DETAILS */}
+
       <ProjectDetailsInfo
         selected={selected}
         closing={closing}
@@ -616,6 +667,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       />
 
       {/* PROJECT CURSOR */}
+
       {showProjectCursor && (
         <ProjectCursor
           active

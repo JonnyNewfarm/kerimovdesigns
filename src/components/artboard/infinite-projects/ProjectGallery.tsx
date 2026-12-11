@@ -28,6 +28,7 @@ import { updateBackdropMask } from "../scene/updateBackdropMask";
 const IMAGE_HEIGHTS = [0.161, 0.207, 0.15, 0.184, 0.173, 0.219];
 const MOBILE_HEIGHT_SCALE = 0.75;
 const GALLERY_BOTTOM = 0.48;
+
 export type ProjectMediaJump = {
   from: number;
   to: number;
@@ -78,6 +79,7 @@ export default function ProjectGallery({
   initialProjectIndex = -1,
 }: GalleryProps) {
   const { camera, size, gl } = useThree();
+
   const mobile = size.width < 768;
 
   const projectImages = useMemo(
@@ -139,6 +141,7 @@ export default function ProjectGallery({
   const hoveredPlane = useRef<ActivePlane | null>(null);
   const hoverValues = useRef<number[]>([]);
   const transitionStart = useRef<PlaneStart | null>(null);
+
   const screenCorner = useRef(new THREE.Vector3());
   const activeOutline = useRef<number[]>([]);
 
@@ -149,11 +152,13 @@ export default function ProjectGallery({
       if (points.length < 6) return false;
 
       let inside = false;
+
       const n = points.length / 2;
 
       for (let i = 0, j = n - 1; i < n; j = i++) {
         const xi = points[i * 2];
         const yi = points[i * 2 + 1];
+
         const xj = points[j * 2];
         const yj = points[j * 2 + 1];
 
@@ -173,11 +178,18 @@ export default function ProjectGallery({
   const { videoElementRef, videoTextureRef, videoPlayRequestedRef } =
     useProjectVideo(selected, projects);
 
+  // Reuse cached textures without forcing another GPU upload.
+
   useEffect(() => {
     textures.forEach((texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 4;
-      texture.needsUpdate = true;
+      if (
+        texture.colorSpace !== THREE.SRGBColorSpace ||
+        texture.anisotropy !== 4
+      ) {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 4;
+        texture.needsUpdate = true;
+      }
     });
   }, [textures]);
 
@@ -202,6 +214,7 @@ export default function ProjectGallery({
         (mobile ? MOBILE_HEIGHT_SCALE : 1);
 
       const width = height * ratio;
+
       const x = cursor + width / 2;
 
       cursor += width + gap;
@@ -230,6 +243,10 @@ export default function ProjectGallery({
       totalWidth,
     };
   }, [coverTextures, size.width, size.height, mobile]);
+
+  // ========================================
+  // GALLERY HIT TEST
+  // ========================================
 
   useEffect(() => {
     listHitTestRef.current = (clientX, clientY, freeze = false) => {
@@ -301,6 +318,10 @@ export default function ProjectGallery({
     totalWidth,
   ]);
 
+  // ========================================
+  // SHADER UNIFORMS
+  // ========================================
+
   const planeUniforms = useMemo(
     () =>
       planes.map((plane) => {
@@ -310,72 +331,95 @@ export default function ProjectGallery({
           uTexture: {
             value: texture,
           },
+
           uNextTexture: {
             value: texture,
           },
+
           uCoverTexture: {
             value: texture,
           },
+
           uMorph: {
             value: 0,
           },
+
           uEdgeMorphStrength: {
             value: EDGE_MORPH_STRENGTH,
           },
+
           uCoverReturn: {
             value: 0,
           },
+
           uUvFromScale: {
             value: new THREE.Vector2(1, 1),
           },
+
           uUvFromOffset: {
             value: new THREE.Vector2(0, 0),
           },
+
           uUvToScale: {
             value: new THREE.Vector2(1, 1),
           },
+
           uUvToOffset: {
             value: new THREE.Vector2(0, 0),
           },
+
           uUvCoverScale: {
             value: new THREE.Vector2(1, 1),
           },
+
           uUvCoverOffset: {
             value: new THREE.Vector2(0, 0),
           },
+
           uTime: {
             value: 0,
           },
+
           uHover: {
             value: 0,
           },
+
           uBlur: {
             value: 0,
           },
+
           uWorldScale: {
             value: plane.height / 3.6,
           },
+
           uImageSize: {
             value: new THREE.Vector2(plane.width, plane.height),
           },
+
           uEdgeBend: {
             value: 0,
           },
+
           uTransitionBend: {
             value: 0,
           },
+
           uBendDirection: {
             value: 0,
           },
+
           uBendDepth: {
             value: 1,
           },
+
           uPointer: {
             value: new THREE.Vector2(),
           },
+
           uMotion: {
             value: new THREE.Vector2(),
           },
+
           uOpacity: {
             value: 1,
           },
@@ -384,12 +428,27 @@ export default function ProjectGallery({
     [planes, coverTextures],
   );
 
+  // ========================================
   // ANIMATION LOOP
+  // ========================================
+
   useFrame((state, rawDelta) => {
-    if (totalWidth <= 0) return;
+    if (
+      !Number.isFinite(totalWidth) ||
+      totalWidth <= 0 ||
+      size.width <= 0 ||
+      size.height <= 0
+    ) {
+      return;
+    }
+
+    // Reset scroll when the gallery mounts for a new visit.
 
     if (!initialScrollSet.current) {
       initialScrollSet.current = true;
+
+      currentScroll.current = 0;
+      scrollTarget.current = 0;
 
       if (initialProjectIndex >= 0 && initialProjectIndex < projects.length) {
         const initialPlane = planes.find(
@@ -403,7 +462,9 @@ export default function ProjectGallery({
       }
     }
 
-    const dt = Math.min(rawDelta, 0.05);
+    const dt = Number.isFinite(rawDelta)
+      ? THREE.MathUtils.clamp(rawDelta, 0, 0.05)
+      : 0;
 
     const justSelected =
       selected !== null &&
@@ -414,12 +475,14 @@ export default function ProjectGallery({
       focusedPlane.current = selected;
 
       // Freeze the infinite-scroll position.
+
       scrollTarget.current = currentScroll.current;
 
       transitionStart.current = null;
     }
 
     // NORMAL GALLERY SCROLL
+
     if (!selected) {
       if (focusedPlane.current) {
         hoveredPlane.current = null;
@@ -437,9 +500,11 @@ export default function ProjectGallery({
     }
 
     const worldPerPixel = 1;
+
     const periodPixels = totalWidth / worldPerPixel;
 
     // Keep scroll values bounded during long sessions.
+
     if (!selected && Math.abs(currentScroll.current) > periodPixels * 20) {
       const periods = Math.trunc(currentScroll.current / periodPixels);
 
@@ -465,11 +530,14 @@ export default function ProjectGallery({
 
       if (previous?.index !== next?.index || previous?.copy !== next?.copy) {
         hoveredPlane.current = next;
+
         onHoverChange(next);
       }
     } else if (hoveredPlane.current) {
       hoveredPlane.current = null;
     }
+
+    // CAPTURE PROJECT TRANSITION
 
     if (selected && !transitionStart.current && hasRenderedFrame.current) {
       const selectedIndex = planes.findIndex(
@@ -486,13 +554,19 @@ export default function ProjectGallery({
         transitionStart.current = {
           index: selected.index,
           copy: selected.copy,
+
           position: mesh.position.clone(),
           scale: mesh.scale.clone(),
           rotation: mesh.rotation.clone(),
+
           pointer: (uniforms.uPointer.value as THREE.Vector2).clone(),
+
           motion: (uniforms.uMotion.value as THREE.Vector2).clone(),
+
           hover: uniforms.uHover.value as number,
+
           edgeBend: uniforms.uEdgeBend.value as number,
+
           title: titleMetrics(
             mesh,
             state.camera,
@@ -508,7 +582,10 @@ export default function ProjectGallery({
 
     const rawProgress = THREE.MathUtils.clamp(progress.current.value, 0, 1);
 
+    // ========================================
     // VIDEO PLAYBACK
+    // ========================================
+
     const activeVideo = videoElementRef.current;
 
     if (activeVideo && selected) {
@@ -540,20 +617,20 @@ export default function ProjectGallery({
     }
 
     const t = smoothstep(rawProgress);
+
     const isClosing = closingRef.current;
 
     // Use the existing closing bend profile in both directions.
-    // uBendDirection handles the horizontal mirror independently.
+
     const bendStrength = -0.65;
 
-    // Closing already applies this fade through remainingHover.
-    // Match it on opening without changing the mesh movement.
     const openingBendFade = isClosing
       ? 1
       : 1 - smoothstep((0.35 - rawProgress) / 0.35);
 
     const openingBend =
       Math.sin(Math.PI * rawProgress) * bendStrength * openingBendFade;
+
     const hovered = profileActive
       ? null
       : selected
@@ -568,11 +645,17 @@ export default function ProjectGallery({
       );
     }
 
+    // ========================================
+    // UPDATE ALL PLANES
+    // ========================================
+
     planes.forEach((plane, index) => {
       const mesh = meshes.current[index];
+
       if (!mesh) return;
 
       const x = plane.x + plane.copy * totalWidth - offset;
+
       const baseY = -size.height * GALLERY_BOTTOM + plane.height / 2;
 
       const isFocused =
@@ -605,6 +688,10 @@ export default function ProjectGallery({
 
       const uniformMotion = uniforms.uMotion.value as THREE.Vector2;
 
+      // ========================================
+      // PROJECT MEDIA TEXTURES
+      // ========================================
+
       if (isFocused && selected) {
         const gallery = projectMedia[selected.index];
 
@@ -617,6 +704,7 @@ export default function ProjectGallery({
         );
 
         const jump = mediaJump.current;
+
         const fromIndex = jump
           ? jump.from
           : Math.min(Math.floor(imageValue), maxIndex);
@@ -652,6 +740,7 @@ export default function ProjectGallery({
         if (fromTexture && toTexture) {
           uniforms.uTexture.value = fromTexture;
           uniforms.uNextTexture.value = toTexture;
+
           uniforms.uMorph.value = blend;
         }
 
@@ -661,6 +750,7 @@ export default function ProjectGallery({
 
         uniforms.uTexture.value = coverTexture;
         uniforms.uNextTexture.value = coverTexture;
+
         uniforms.uMorph.value = 0;
         uniforms.uCoverReturn.value = 0;
 
@@ -674,7 +764,10 @@ export default function ProjectGallery({
         uniforms.uUvCoverOffset.value.set(0, 0);
       }
 
+      // ========================================
       // OPEN / CLOSE TRANSFORMATION
+      // ========================================
+
       if (isFocused && selected && transitionStart.current) {
         const start = transitionStart.current;
 
@@ -717,6 +810,7 @@ export default function ProjectGallery({
         );
 
         const jump = mediaJump.current;
+
         const fromIndex = jump
           ? jump.from
           : Math.min(Math.floor(imageValue), maxIndex);
@@ -804,13 +898,14 @@ export default function ProjectGallery({
 
         const finalX = 0;
 
-        // Stable horizontal direction for the entire movement phase.
-        // +1 = moving right; -1 = moving left; 0 = centered.
+        // Stable horizontal direction for the movement.
+
         uniforms.uBendDirection.value = Math.sign(
           isClosing ? x - finalX : finalX - start.position.x,
         );
 
-        // Preserve closing depth; keep opening deformation in the XY plane.
+        // Preserve closing depth.
+
         uniforms.uBendDepth.value = isClosing ? 1 : 0;
 
         const finalY = mobile ? -size.height * 0.025 * depthCorrection : 0;
@@ -827,11 +922,13 @@ export default function ProjectGallery({
             x,
             returnToRest,
           ),
+
           THREE.MathUtils.lerp(
             THREE.MathUtils.lerp(start.position.y, finalY, t),
             baseY,
             returnToRest,
           ),
+
           THREE.MathUtils.lerp(
             THREE.MathUtils.lerp(start.position.z, targetZ, t),
             0,
@@ -845,17 +942,21 @@ export default function ProjectGallery({
             1,
             returnToRest,
           ),
+
           THREE.MathUtils.lerp(
             THREE.MathUtils.lerp(start.scale.y, finalScaleY, t),
             1,
             returnToRest,
           ),
+
           THREE.MathUtils.lerp(start.scale.z, 1, returnToRest),
         );
 
         mesh.rotation.set(
           THREE.MathUtils.lerp(start.rotation.x, 0, t) * remainingHover,
+
           THREE.MathUtils.lerp(start.rotation.y, 0, t) * remainingHover,
+
           THREE.MathUtils.lerp(start.rotation.z, 0, t) * remainingHover,
         );
 
@@ -877,10 +978,12 @@ export default function ProjectGallery({
           remainingHover;
 
         uniforms.uOpacity.value = 1;
+
         mesh.renderOrder = 300;
       } else {
         // Hover only reveals the title.
         // No scale or position change.
+
         uniforms.uTransitionBend.value = 0;
         uniforms.uBendDirection.value = 0;
         uniforms.uBendDepth.value = 1;
@@ -900,14 +1003,20 @@ export default function ProjectGallery({
         mesh.renderOrder = index + 1;
       }
 
+      // ========================================
       // DARKEN NON-HOVERED PROJECTS
+      // ========================================
+
       const blurTarget = !selected && !mobile && hovered && !isHovered ? 1 : 0;
 
       uniforms.uBlur.value = selected
         ? 0
         : THREE.MathUtils.damp(uniforms.uBlur.value, blurTarget, 7, dt);
 
+      // ========================================
       // TEXTURE UV CROP
+      // ========================================
+
       if (isFocused && selected) {
         const displayedAspect = Math.max(
           0.001,
@@ -967,20 +1076,27 @@ export default function ProjectGallery({
       uniforms.uTime.value = state.clock.elapsedTime;
     });
 
+    // ========================================
+    // BACKDROP MASK
+    // ========================================
+
     if (selected && backdropRef.current) {
       activeOutline.current =
         updateBackdropMask({
           selected,
           planes,
           meshes: meshes.current,
+
           imageHeight:
             planes.find(
               (plane) =>
                 plane.index === selected.index && plane.copy === selected.copy,
             )?.height ?? size.height * (mobile ? 0.13 : 0.15),
+
           camera,
           gl,
           size,
+
           backdrop: backdropRef.current,
           point: screenCorner.current,
         }) ?? [];
@@ -989,6 +1105,10 @@ export default function ProjectGallery({
     if (!selected) {
       activeOutline.current = [];
     }
+
+    // ========================================
+    // PROJECT TITLE
+    // ========================================
 
     const title = titleRef.current;
 
@@ -1041,6 +1161,7 @@ export default function ProjectGallery({
 
         if (activeIndex >= 0 && activeHover > 0.015) {
           const plane = planes[activeIndex];
+
           const mesh = meshes.current[activeIndex];
 
           if (mesh) {
@@ -1062,6 +1183,7 @@ export default function ProjectGallery({
             title.style.left = `${metrics.x}px`;
             title.style.top = `${metrics.y}px`;
             title.style.width = `${metrics.width}px`;
+
             title.style.fontSize = `${metrics.font}px`;
 
             title.style.transformOrigin = "left center";
@@ -1083,7 +1205,7 @@ export default function ProjectGallery({
     }
 
     hasRenderedFrame.current = true;
-  });
+  }, -1);
 
   return (
     <group>
@@ -1094,6 +1216,7 @@ export default function ProjectGallery({
             meshes.current[index] = mesh;
           }}
           frustumCulled={false}
+          visible={false}
         >
           <planeGeometry args={[plane.width, plane.height, 64, 88]} />
 

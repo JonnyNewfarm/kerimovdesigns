@@ -12,6 +12,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { InfiniteProject } from "../infinite-projects/types";
 import SitePreloader from "../scene/SitePreloader";
 import ScrollSection from "@/components/SmoothScroll";
+import Link from "next/link";
 
 type Props = {
   projects: InfiniteProject[];
@@ -596,6 +597,7 @@ function MobileHome({
     </>
   );
 }
+
 function MobileProject({ project }: { project: InfiniteProject }) {
   const images = mediaForProject(project);
   const reducedMotion = useReducedMotion();
@@ -603,12 +605,45 @@ function MobileProject({ project }: { project: InfiniteProject }) {
   return (
     <article className="pb-16 pt-[clamp(72px,21.5vw,96px)]">
       <header className="mb-5">
+        <Link
+          href="/"
+          className="
+      mb-5
+      inline-flex
+      w-fit
+      items-center
+      gap-2
+      text-[15px]
+      font-medium
+      leading-none
+      transition-opacity
+      duration-300
+      hover:opacity-50
+    "
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 12H4" />
+            <path d="m11 5-7 7 7 7" />
+          </svg>
+          Back
+        </Link>
+
         <h1
           className="
-            font-bueno font-bold uppercase
-            text-[clamp(22px,6vw,30px)]
-            leading-none tracking-[-0.025em]
-          "
+      font-bueno font-bold uppercase
+      text-[clamp(22px,6vw,30px)]
+      leading-none tracking-[-0.025em]
+    "
         >
           <RevealText text={project.title} delay={0.08} stagger={0.05} />
         </h1>

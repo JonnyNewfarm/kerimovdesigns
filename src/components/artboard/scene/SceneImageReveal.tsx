@@ -1,13 +1,15 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { useRef } from "react";
+import { addAfterEffect, useFrame, useThree } from "@react-three/fiber";
+import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 
 import { getSceneRevealLeaving } from "../../sceneRevealState";
 
 type Props = {
   start: boolean;
+  visitId: number;
+  onFrameReady: (visitId: number) => void;
 };
 
 type RevealItem = {
@@ -75,7 +77,11 @@ function buildOutsideInOrder(meshes: THREE.Mesh[]) {
   return ordered;
 }
 
-export default function SceneImageReveal({ start }: Props) {
+export default function SceneImageReveal({
+  start,
+  visitId,
+  onFrameReady,
+}: Props) {
   const { scene, size } = useThree();
 
   const startedAt = useRef<number | null>(null);
@@ -85,16 +91,40 @@ export default function SceneImageReveal({ start }: Props) {
   const exitStartedAt = useRef<number | null>(null);
   const exitItems = useRef<ExitItem[]>([]);
 
-  useFrame(({ clock }) => {
+  const pendingPaint = useRef(false);
+  const paintNotified = useRef(false);
+
+  // Keep the old framebuffer hidden until R3F has rendered.
+
+  useLayoutEffect(() => {
+    const unsubscribe = addAfterEffect(() => {
+      if (!pendingPaint.current || paintNotified.current) return;
+
+      pendingPaint.current = false;
+      paintNotified.current = true;
+
+      onFrameReady(visitId);
+    });
+
+    return () => {
+      pendingPaint.current = false;
+      unsubscribe();
+    };
+  }, [visitId, onFrameReady]);
+
+  useFrame(() => {
+    if (size.width <= 0 || size.height <= 0) return;
+
+    const now = performance.now() / 1000;
     const leaving = getSceneRevealLeaving();
 
     // ========================================
     // EXIT REVEAL
     // ========================================
 
-    if (leaving) {
+    if (leaving && startedAt.current !== null) {
       if (exitStartedAt.current === null) {
-        exitStartedAt.current = clock.elapsedTime;
+        exitStartedAt.current = now;
 
         const visible: THREE.Mesh[] = [];
         const halfWidth = size.width / 2;
@@ -115,7 +145,6 @@ export default function SceneImageReveal({ start }: Props) {
 
         visible.sort((a, b) => a.position.x - b.position.x);
 
-        // Reverse the original reveal order.
         const order = buildOutsideInOrder(visible).reverse();
 
         const stagger = EXIT_STAGGER_WINDOW / Math.max(1, order.length - 1);
@@ -130,8 +159,7 @@ export default function SceneImageReveal({ start }: Props) {
               from = 0;
             } else if (entryItem) {
               from = clamp01(
-                (clock.elapsedTime - startedAt.current - entryItem.delay) /
-                  DURATION,
+                (now - startedAt.current - entryItem.delay) / DURATION,
               );
             }
           }
@@ -144,16 +172,15 @@ export default function SceneImageReveal({ start }: Props) {
         });
       }
 
-      const elapsed = clock.elapsedTime - exitStartedAt.current;
+      const elapsed = now - exitStartedAt.current;
 
       for (const { mesh, delay, from } of exitItems.current) {
-        if (mesh.renderOrder === 300) continue;
+        if (!mesh.visible || mesh.renderOrder === 300) continue;
 
         const material = mesh.material as THREE.ShaderMaterial;
 
         const progress = clamp01((elapsed - delay) / EXIT_DURATION);
 
-        // Play the original reveal backwards.
         const t = from * (1 - progress);
 
         const landing = easeOutBack(t);
@@ -170,7 +197,7 @@ export default function SceneImageReveal({ start }: Props) {
       return;
     }
 
-    // Reset if navigation is cancelled.
+    // RESET IF NAVIGATION IS CANCELLED
 
     if (exitStartedAt.current !== null) {
       exitItems.current.forEach(({ mesh }) => {
@@ -184,7 +211,7 @@ export default function SceneImageReveal({ start }: Props) {
     }
 
     // ========================================
-    // ORIGINAL ENTRY REVEAL
+    // ENTRY REVEAL
     // ========================================
 
     if (finished.current) return;
@@ -202,9 +229,9 @@ export default function SceneImageReveal({ start }: Props) {
     }
 
     if (startedAt.current === null) {
-      startedAt.current = clock.elapsedTime;
-
       const visible: THREE.Mesh[] = [];
+      let hasFocusedMesh = false;
+
       const halfWidth = size.width / 2;
 
       scene.traverse((object) => {
@@ -214,6 +241,11 @@ export default function SceneImageReveal({ start }: Props) {
 
         if (object.renderOrder === 300) {
           material.uniforms.uOpacity.value = 1;
+
+          if (object.visible) {
+            hasFocusedMesh = true;
+          }
+
           return;
         }
 
@@ -232,6 +264,12 @@ export default function SceneImageReveal({ start }: Props) {
 
       visible.sort((a, b) => a.position.x - b.position.x);
 
+      // An empty layout is not a completed reveal.
+
+      if (visible.length === 0 && !hasFocusedMesh) return;
+
+      startedAt.current = now;
+
       const revealOrder = buildOutsideInOrder(visible);
 
       items.current = revealOrder.map((mesh, index) => ({
@@ -240,7 +278,7 @@ export default function SceneImageReveal({ start }: Props) {
       }));
     }
 
-    const elapsed = clock.elapsedTime - startedAt.current;
+    const elapsed = now - startedAt.current;
 
     let allFinished = true;
 
@@ -254,15 +292,20 @@ export default function SceneImageReveal({ start }: Props) {
 
       const t = clamp01((elapsed - delay) / DURATION);
 
+      if (t < 1) {
+        allFinished = false;
+      }
+
+      if (!mesh.visible) {
+        material.uniforms.uOpacity.value = 1;
+        continue;
+      }
+
       const landing = easeOutBack(t);
 
       material.uniforms.uOpacity.value = THREE.MathUtils.smoothstep(t, 0, 0.55);
 
       mesh.position.y -= size.height * RISE_DISTANCE * (1 - landing);
-
-      if (t < 1) {
-        allFinished = false;
-      }
     }
 
     if (allFinished) {
@@ -276,7 +319,11 @@ export default function SceneImageReveal({ start }: Props) {
         material.uniforms.uOpacity.value = 1;
       });
     }
-  });
+
+    if (!paintNotified.current) {
+      pendingPaint.current = true;
+    }
+  }, 0);
 
   return null;
 }
