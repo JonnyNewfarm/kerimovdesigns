@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+
 import LocalTime from "../LocalTime";
+
 import {
   setSceneRevealLeaving,
   useSceneRevealReady,
@@ -16,7 +18,13 @@ const EMAIL_ADDRESS = "rustam-98@hotmail.com";
 
 const NAVIGATION_DELAY = 300;
 const HOME_EXIT_DELAY = 650;
+const SERVICES_EXIT_DELAY = 380;
+
 const ease = [0.16, 1, 0.3, 1] as const;
+
+type NavigationEvent = {
+  preventDefault: () => void;
+};
 
 function Reveal({
   children,
@@ -45,14 +53,55 @@ function Reveal({
 
 function BrandTitle({
   isHome,
+  isServices,
   onHomeClick,
 }: {
   isHome: boolean;
-  onHomeClick: () => void;
+  isServices: boolean;
+  onHomeClick: (event: NavigationEvent) => void;
 }) {
   const reducedMotion = useReducedMotion();
 
-  const lines = ["GALLERY OF WORK", "(2024 — 2026)"];
+  type BrandPage = "home" | "services" | null;
+
+  const target: BrandPage = isServices ? "services" : isHome ? "home" : null;
+
+  const [current, setCurrent] = useState<BrandPage>(target);
+  const [visible, setVisible] = useState(target !== null);
+
+  useEffect(() => {
+    if (current === null) {
+      if (target !== null) {
+        setCurrent(target);
+        setVisible(true);
+      }
+
+      return;
+    }
+
+    setVisible(current === target);
+  }, [target, current]);
+
+  const lines =
+    current === "services"
+      ? ["WHAT DO I OFFER?"]
+      : current === "home"
+        ? ["GALLERY OF WORK", "(2024 — 2026)"]
+        : [];
+
+  const lastLetter = lines
+    .flatMap((line, lineIndex) =>
+      Array.from(line).map((_, charIndex) => ({
+        lineIndex,
+        charIndex,
+        seed: (charIndex * 17 + lineIndex * 13) % 23,
+      })),
+    )
+    .reduce((last, letter) => (letter.seed > last.seed ? letter : last), {
+      lineIndex: -1,
+      charIndex: -1,
+      seed: -1,
+    });
 
   return (
     <div
@@ -67,58 +116,72 @@ function BrandTitle({
     >
       <Link
         href="/"
-        onClick={onHomeClick}
+        onNavigate={onHomeClick}
         className="inline-flex w-fit items-start whitespace-nowrap"
       >
         <span>KERIMOV DESIGNS</span>
 
-        <span className="ml-[0.1em] text-[0.42em] tracking-normal font-bold leading-none">
+        <span
+          className="
+            ml-[0.1em]
+            text-[0.42em]
+            tracking-normal
+            font-bold
+            leading-none
+          "
+        >
           TM
         </span>
       </Link>
 
       <div
-        aria-hidden={!isHome}
         className="
           pointer-events-none
           absolute left-0 top-full
           w-max
         "
       >
-        {lines.map((line, index) => {
-          const transition = {
-            duration: reducedMotion ? 0 : 0.5,
-            delay: reducedMotion
-              ? 0
-              : isHome
-                ? index * 0.1
-                : (lines.length - 1 - index) * 0.1,
-            ease: [0.65, 0, 0.35, 1] as const,
-          };
+        {lines.map((line, lineIndex) => (
+          <div
+            key={`${current}-${line}`}
+            className="h-[0.95em] overflow-hidden whitespace-nowrap"
+          >
+            {Array.from(line).map((char, charIndex) => {
+              const delay =
+                (((charIndex * 17 + lineIndex * 13) % 23) / 23) * 0.18;
 
-          return (
-            <motion.div
-              key={line}
-              initial={false}
-              animate={{
-                height: isHome ? "0.95em" : "0em",
-              }}
-              transition={transition}
-              className="overflow-hidden"
-            >
-              <motion.span
-                initial={false}
-                animate={{
-                  y: isHome ? "0%" : "-100%",
-                }}
-                transition={transition}
-                className="block whitespace-nowrap"
-              >
-                {line}
-              </motion.span>
-            </motion.div>
-          );
-        })}
+              const isLastLetter =
+                lineIndex === lastLetter.lineIndex &&
+                charIndex === lastLetter.charIndex;
+
+              return (
+                <motion.span
+                  key={charIndex}
+                  initial={{
+                    y: "-110%",
+                  }}
+                  animate={{
+                    y: visible ? "0%" : "-110%",
+                  }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.5,
+                    delay: reducedMotion ? 0 : delay,
+                    ease: [0.65, 0, 0.35, 1],
+                  }}
+                  onAnimationComplete={() => {
+                    if (visible || !isLastLetter) return;
+
+                    setCurrent(target);
+                    setVisible(target !== null);
+                  }}
+                  className="inline-block whitespace-pre"
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -137,6 +200,7 @@ export default function Navbar() {
   const sceneReady = useSceneRevealReady();
 
   const [isLeavingHome, setIsLeavingHome] = useState(false);
+  const [isLeavingServices, setIsLeavingServices] = useState(false);
 
   const navigationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -148,8 +212,11 @@ export default function Navbar() {
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // RESET ON ROUTE CHANGE
+
   useEffect(() => {
     setIsLeavingHome(false);
+    setIsLeavingServices(false);
     setSceneRevealLeaving(false);
 
     return () => {
@@ -170,15 +237,20 @@ export default function Navbar() {
     };
   }, []);
 
+  // CANCEL PENDING NAVIGATION
+
   const cancelNavigation = () => {
     if (navigationTimeoutRef.current !== null) {
       clearTimeout(navigationTimeoutRef.current);
       navigationTimeoutRef.current = null;
 
       setIsLeavingHome(false);
+      setIsLeavingServices(false);
       setSceneRevealLeaving(false);
     }
   };
+
+  // HOME → SERVICES
 
   const navigateToServices = () => {
     if (isLeavingHome) return;
@@ -200,6 +272,31 @@ export default function Navbar() {
       leavingHome ? HOME_EXIT_DELAY : NAVIGATION_DELAY,
     );
   };
+
+  // SERVICES → HOME
+
+  const navigateToHome = (event: NavigationEvent) => {
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+
+    if (!isServicesRoute || !isDesktop || reducedMotion) {
+      cancelNavigation();
+      return;
+    }
+
+    event.preventDefault();
+
+    if (isLeavingServices) return;
+
+    setIsLeavingServices(true);
+
+    navigationTimeoutRef.current = setTimeout(() => {
+      navigationTimeoutRef.current = null;
+
+      router.push("/");
+    }, SERVICES_EXIT_DELAY);
+  };
+
+  // COPY EMAIL
 
   const copyEmail = async () => {
     try {
@@ -241,6 +338,7 @@ export default function Navbar() {
         pb-4
         pt-6
         text-color
+
         md:px-[1.8%]
         md:pb-0
         md:pt-[18px]
@@ -253,8 +351,10 @@ export default function Navbar() {
           grid-cols-6
           items-start
           gap-x-3
+
           md:grid-cols-12
           lg:gap-x-5
+
           ${baseText}
         `}
       >
@@ -272,7 +372,8 @@ export default function Navbar() {
         >
           <BrandTitle
             isHome={isPortfolioRoute && sceneReady && !isLeavingHome}
-            onHomeClick={cancelNavigation}
+            isServices={isServicesRoute && !isLeavingServices}
+            onHomeClick={navigateToHome}
           />
         </Reveal>
 
@@ -351,9 +452,11 @@ export default function Navbar() {
           className="
             col-start-1
             col-span-6
+
             md:col-start-10
             md:col-span-3
             md:justify-self-end
+
             lg:col-start-12
             lg:col-span-1
           "
@@ -365,6 +468,7 @@ export default function Navbar() {
               items-baseline
               justify-start
               gap-x-[0.25em]
+
               md:w-auto
               md:flex-col
               md:items-start
@@ -375,12 +479,12 @@ export default function Navbar() {
 
             <Link
               href="/"
-              onClick={cancelNavigation}
+              onNavigate={navigateToHome}
               aria-current={isPortfolioRoute ? "page" : undefined}
               className={`
                 ${navLinkClass}
                 ${
-                  isPortfolioRoute && !isLeavingHome
+                  (isPortfolioRoute && !isLeavingHome) || isLeavingServices
                     ? "opacity-100"
                     : "opacity-40"
                 }
@@ -400,18 +504,24 @@ export default function Navbar() {
                 const isDesktop =
                   window.matchMedia("(min-width: 768px)").matches;
 
+                if (isServicesRoute) {
+                  cancelNavigation();
+                  return;
+                }
+
                 if (!isPortfolioRoute || !isDesktop || reducedMotion) {
                   return;
                 }
 
                 event.preventDefault();
+
                 navigateToServices();
               }}
               aria-current={isServicesRoute ? "page" : undefined}
               className={`
                 ${navLinkClass}
                 ${
-                  isServicesRoute || isLeavingHome
+                  (isServicesRoute && !isLeavingServices) || isLeavingHome
                     ? "opacity-100"
                     : "opacity-40"
                 }

@@ -58,7 +58,7 @@ export default function ServicesContact() {
       <p
         className="
           w-full
-          font-semibold
+          font-medium
           text-[clamp(24px,6vw,36px)]
           leading-[0.95]
           tracking-[-0.025em]

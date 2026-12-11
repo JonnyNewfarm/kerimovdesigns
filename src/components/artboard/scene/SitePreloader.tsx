@@ -2,7 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 import {
   useCallback,
@@ -13,7 +13,6 @@ import {
 } from "react";
 
 const COUNT_SPEED = 95;
-const MIN_SPINNER_DURATION = 400;
 
 const STORAGE_KEY = "kerimov-preloader-completed";
 
@@ -63,13 +62,8 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
   const { progress, active, loaded, total } = useProgress();
 
   const [mode, setMode] = useState<LoadingMode>("checking");
-
-  const [spinnerReady, setSpinnerReady] = useState(false);
-
   const [revealStarted, setRevealStarted] = useState(false);
-
   const [dismissed, setDismissed] = useState(false);
-
   const [hidden, setHidden] = useState(false);
 
   const fillRef = useRef<HTMLSpanElement>(null);
@@ -85,7 +79,8 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
 
   const fullyReady = threeReady && assetsReady;
 
-  // Choose loading mode.
+  // CHOOSE LOADING MODE
+
   useLayoutEffect(() => {
     let completed = false;
 
@@ -133,37 +128,17 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
     setRevealStarted(true);
   }, []);
 
-  // Desktop spinner: display for at least 700ms.
+  // ROUTE RETURN — NO MINIMUM WAIT
+
   useEffect(() => {
-    if (mode !== "spinner") return;
-
-    const timer = window.setTimeout(() => {
-      setSpinnerReady(true);
-    }, MIN_SPINNER_DURATION);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [mode]);
-
-  // Desktop refresh / route return.
-  useEffect(() => {
-    if (mode !== "spinner") return;
-    if (!fullyReady) return;
-    if (!spinnerReady) return;
+    if (mode !== "spinner" && mode !== "none") return;
+    if (!threeReady) return;
 
     startReveal();
-  }, [mode, fullyReady, spinnerReady, startReveal]);
+  }, [mode, threeReady, startReveal]);
 
-  // Mobile return / refresh: no spinner.
-  useEffect(() => {
-    if (mode !== "none") return;
-    if (!fullyReady) return;
+  // FULL PRELOADER — FIRST VISIT
 
-    startReveal();
-  }, [mode, fullyReady, startReveal]);
-
-  // Full preloader on first visit.
   useEffect(() => {
     if (mode !== "preloader") return;
 
@@ -194,7 +169,9 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
       );
 
       if (fillRef.current) {
-        fillRef.current.style.clipPath = `inset(0 ${100 - currentRef.current}% 0 0)`;
+        fillRef.current.style.clipPath = `inset(0 ${
+          100 - currentRef.current
+        }% 0 0)`;
       }
 
       if (readyRef.current && currentRef.current >= 100) {
@@ -245,42 +222,54 @@ export default function SitePreloader({ threeReady, onRevealStart }: Props) {
       </style>
 
       {/* DESKTOP SPINNER */}
-      {mode === "spinner" && !revealStarted && (
-        <div
-          role="status"
-          aria-label="Loading scene"
-          className="
-            pointer-events-none
-            fixed
-            bottom-9
-            right-[3.1%]
-            z-[9999]
-            hidden
-            items-center
-            justify-center
-            text-[#e7e3dd]
-            lg:flex
-          "
-        >
-          <div
-            className="
-              h-6
-              w-6
-              rounded-full
-              border-2
-              border-current
-              border-t-transparent
-            "
-            style={{
-              animation: "kerimov-spinner-rotate 0.7s linear infinite",
-              transformOrigin: "center",
-              willChange: "transform",
+
+      <AnimatePresence>
+        {mode === "spinner" && !revealStarted && (
+          <motion.div
+            key="scene-spinner"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: 0.15,
+              ease: "easeOut",
             }}
-          />
-        </div>
-      )}
+            role="status"
+            aria-label="Loading scene"
+            className="
+              pointer-events-none
+              fixed
+              bottom-9
+              right-[3.1%]
+              z-[9999]
+              hidden
+              items-center
+              justify-center
+              text-[#e7e3dd]
+              lg:flex
+            "
+          >
+            <div
+              className="
+                h-6
+                w-6
+                rounded-full
+                border-2
+                border-current
+                border-t-transparent
+              "
+              style={{
+                animation: "kerimov-spinner-rotate 0.7s linear infinite",
+                transformOrigin: "center",
+                willChange: "transform",
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* FULL PRELOADER — FIRST VISIT */}
+
       {mode === "preloader" && !hidden && (
         <motion.div
           initial={false}

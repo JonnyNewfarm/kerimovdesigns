@@ -3,187 +3,121 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CustomEase } from "gsap/CustomEase";
 
 import { INTRO } from "./servicesData";
 
-gsap.registerPlugin(SplitText, ScrollTrigger, CustomEase);
+gsap.registerPlugin(SplitText, CustomEase);
 
 CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 export default function ServicesIntro() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const splitAt = INTRO.indexOf(" Combining");
-
-  const firstParagraph = splitAt !== -1 ? INTRO.slice(0, splitAt) : INTRO;
-
-  const secondParagraph = splitAt !== -1 ? INTRO.slice(splitAt).trim() : "";
+  const textRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
-    const section = sectionRef.current;
+    const text = textRef.current;
 
-    if (!section) return;
+    if (!text) return;
 
     const mm = gsap.matchMedia();
 
-    mm.add(
-      {
-        desktop: "(min-width: 768px)",
-        mobile: "(max-width: 767px)",
-        reducedMotion: "(prefers-reduced-motion: reduce)",
-      },
-      (context) => {
-        if (context.conditions?.reducedMotion) return;
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const split = SplitText.create(text, {
+        type: "lines",
+        mask: "lines",
+        linesClass: "reveal-line",
+        autoSplit: true,
 
-        const targets = Array.from(
-          section.querySelectorAll<HTMLElement>("[data-reveal]"),
-        ).filter((element) => element.getClientRects().length > 0);
+        onSplit(self) {
+          return gsap.from(self.lines, {
+            yPercent: 110,
+            duration: 1.25,
+            stagger: 0.1,
+            ease: "services-unmask",
+            force3D: true,
+          });
+        },
+      });
 
-        if (!targets.length) return;
-
-        const split = SplitText.create(targets, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "reveal-line",
-          autoSplit: true,
-
-          onSplit(self) {
-            const isDesktop = context.conditions?.desktop;
-
-            self.lines.forEach((element) => {
-              const line = element as HTMLElement;
-              const mask = line.parentElement;
-
-              if (!mask) return;
-
-              const paragraph = mask.parentElement;
-
-              const isFirst = !mask.previousElementSibling;
-              const isLast = !mask.nextElementSibling;
-
-              const lineHeight = isDesktop ? "1.24" : "1.32";
-
-              // LINE HEIGHT & RENDERING
-
-              line.style.lineHeight = lineHeight;
-              line.style.willChange = "transform";
-              line.style.backfaceVisibility = "hidden";
-
-              // MASK
-
-              mask.style.lineHeight = lineHeight;
-              mask.style.overflow = "hidden";
-
-              mask.style.marginTop = isFirst ? "-0.15em" : "-0.3em";
-
-              mask.style.marginBottom = isLast ? "-0.15em" : "0";
-
-              // FIRST LINE INDENTATION
-
-              mask.style.textIndent = "0";
-
-              line.style.textIndent =
-                paragraph?.hasAttribute("data-indent") && isFirst
-                  ? isDesktop
-                    ? "16.5%"
-                    : "22%"
-                  : "0";
-            });
-
-            // DOT HINGS REVEAL
-
-            return gsap.from(self.lines, {
-              force3D: true,
-              yPercent: 100,
-              duration: 1.25,
-              stagger: 0.1,
-              delay: 0,
-              ease: "services-unmask",
-              immediateRender: true,
-
-              scrollTrigger: {
-                trigger: targets[0],
-                start: "top 80%",
-                once: true,
-              },
-            });
-          },
-        });
-
-        ScrollTrigger.refresh();
-
-        return () => {
-          split.revert();
-        };
-      },
-    );
+      return () => split.revert();
+    });
 
     return () => mm.revert();
   }, []);
 
-  const textClassName = `
-    font-medium
-    text-[clamp(16px,5.2vw,23px)]
-    leading-[1.02]
-    tracking-[-0.015em]
-
-    md:text-[clamp(32px,3.8vw,64px)]
-    md:leading-[0.94]
-    md:tracking-[-0.015em]
-  `;
-
   return (
     <section
-      ref={sectionRef}
       className="
         mx-auto
+        flex
+        min-h-svh
         w-full
+        flex-col
+        justify-between
+        gap-16
         px-[5%]
         pt-28
-        pb-24
+        pb-4
 
         md:px-[1.8%]
-        md:pt-[12vw]
-md:pb-[6vw]
-lg:pb-[17vw]      "
+        md:pt-[clamp(110px,11vw,200px)]
+        md:pb-[1.8vw]
+      "
     >
-      {/* FIRST PARAGRAPH */}
+      {/* INTRO */}
 
       <p
-        data-reveal
-        data-indent
-        className={`
-          ${textClassName}
-         w-full
-indent-[22%]
+        ref={textRef}
+        className="
+          w-full
+          font-medium
+          text-[clamp(16px,5.2vw,23px)]
+          leading-[1.2]
+          tracking-[-0.025em]
 
-md:w-[97%]
-md:indent-[16.5%]
-md:tracking-[-0.03em]!
-        `}
+          md:w-[34%]
+          md:text-[clamp(16px,1.55vw,28px)]
+          md:leading-[1.25]
+        "
       >
-        {firstParagraph}
+        {INTRO}
       </p>
 
-      {/* SECOND PARAGRAPH */}
+      {/* HERO BOTTOM LINE */}
 
-      {secondParagraph && (
-        <p
-          data-reveal
-          className={`
-            ${textClassName}
-            mt-3
-            w-full
+      <div
+        className="
+    grid
+    w-full
+    grid-cols-6
+    items-baseline
+    gap-x-3
+    font-black
+    uppercase
+    leading-[0.95]
+    tracking-[-0.015em]
+    text-[clamp(26px,3.2vw,60px)]
 
-            md:mt-[2vw]
-            md:w-[82%]
-          `}
+    md:grid-cols-12
+    lg:gap-x-5
+  "
+      >
+        <h2 className="col-start-1 col-span-4 md:col-span-6">SERVICES</h2>
+
+        <span
+          className="
+      col-start-5
+      col-span-2
+      text-[0.45em]
+      tracking-normal
+
+      md:col-start-9
+      lg:justify-self-center
+    "
         >
-          {secondParagraph}
-        </p>
-      )}
+          (0-5)
+        </span>
+      </div>
     </section>
   );
 }

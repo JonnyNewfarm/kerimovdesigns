@@ -1,196 +1,108 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { useInView } from "framer-motion";
-import * as THREE from "three";
-
-import ServicesMorphImage from "./ServicesMorphImage";
 import { SECTIONS } from "./servicesData";
 
 const SERVICE_TITLES = [
-  "Visual Identities",
-  "Logo Design",
-  "Art Direction",
-  "Motion & Animation",
-  "Editorial Design",
+  "Visual identity",
+  "Logo design",
+  "Art direction",
+  "Animations",
+  "Editorial design",
 ];
 
 export default function ServicesShowcase() {
-  const textRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const progressRef = useRef(0);
-  const mediaRef = useRef<HTMLDivElement>(null);
-
-  const shouldMountMedia = useInView(mediaRef, {
-    once: true,
-    margin: "0px 0px 250px 0px",
-  });
-
-  useEffect(() => {
-    let frame = 0;
-
-    const updateProgress = () => {
-      frame = 0;
-
-      const mobile = window.innerWidth < 768;
-      const anchor = window.innerHeight * (mobile ? 0.7 : 0.5);
-
-      const positions = textRefs.current.map((element) => {
-        if (!element) return null;
-
-        const rect = element.getBoundingClientRect();
-
-        return rect.top + rect.height / 2;
-      });
-
-      if (positions.some((position) => position === null)) {
-        return;
-      }
-
-      const centers = positions as number[];
-      const lastIndex = centers.length - 1;
-
-      if (anchor <= centers[0]) {
-        progressRef.current = 0;
-        return;
-      }
-
-      if (anchor >= centers[lastIndex]) {
-        progressRef.current = lastIndex;
-        return;
-      }
-
-      for (let i = 0; i < lastIndex; i++) {
-        const start = centers[i];
-        const end = centers[i + 1];
-
-        if (anchor >= start && anchor <= end) {
-          const t = THREE.MathUtils.clamp(
-            (anchor - start) / (end - start),
-            0,
-            1,
-          );
-
-          progressRef.current = i + t;
-
-          break;
-        }
-      }
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-
-      frame = requestAnimationFrame(updateProgress);
-    };
-
-    updateProgress();
-
-    window.addEventListener("scroll", onScroll, {
-      passive: true,
-    });
-
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-
-      if (frame) {
-        cancelAnimationFrame(frame);
-      }
-    };
-  }, []);
-
   return (
     <section
       className="
         mx-auto
-        grid
         w-full
-        grid-cols-1
-        items-start
         px-[5%]
-        md:grid-cols-[minmax(0,30%)_minmax(0,1fr)]
-        md:gap-x-[7%]
+        pt-12
+        pb-24
+
         md:px-[1.8%]
+        md:pt-[5vw]
+        md:pb-[10vw]
       "
     >
-      {/* STICKY IMAGE */}
-
       <div
-        ref={mediaRef}
         className="
-          sticky
-          top-0
-          z-10
           flex
-          h-[42svh]
-          min-w-0
-          items-center
-          justify-center
-          bg-dark
-md:h-[60svh]
-lg:h-svh          md:justify-start
+          flex-col
+          gap-12
+
+          md:gap-[4vw]
         "
       >
-        {shouldMountMedia && <ServicesMorphImage progressRef={progressRef} />}
-      </div>
-
-      {/* SCROLLING TEXT */}
-
-      <div className="min-w-0 pb-[12svh] md:pb-0">
         {SECTIONS.map((section, index) => (
-          <div
+          <article
             key={section.src}
-            ref={(element) => {
-              textRefs.current[index] = element;
-            }}
             className="
-              flex
-              min-h-[70svh]
-              items-center
-              py-12
-             md:min-h-[60svh]
-md:py-12
-lg:min-h-svh
-lg:py-24
+              grid
+              grid-cols-6
+              items-baseline
+              gap-x-3
+              gap-y-3
+
+              md:grid-cols-12
+              lg:gap-x-5
             "
           >
-            <p
+            {/* NUMBER */}
+
+            <span
               className="
-                w-full
-                font-semibold
-                normal-case
-                text-[clamp(24px,6vw,36px)]
-                leading-[1]
+                col-start-1
+                col-span-1
+                font-black
+                text-[28px]
+                leading-none
                 tracking-[-0.025em]
-                md:max-w-[90%]
-                md:text-[clamp(26px,3.2vw,54px)]
+
+                md:col-span-2
+                md:text-[clamp(26px,3.2vw,60px)]
               "
             >
-              {/* INLINE SERVICE TITLE */}
+              {index + 1}.
+            </span>
 
-              <span
-                className="
-                  inline-block
-                  w-[24%]
-                  pr-3
-                  align-baseline
-                  font-medium
-                  uppercase
-                  text-[0.34em]
-                  leading-[1.15]
-                  tracking-normal
-                "
-              >
-                {"title" in section && typeof section.title === "string"
-                  ? section.title
-                  : SERVICE_TITLES[index]}
-              </span>
+            {/* SERVICE TITLE */}
 
+            <h3
+              className="
+                col-start-2
+                col-span-5
+                font-medium
+                text-[28px]
+                leading-none
+                tracking-[-0.025em]
+
+                md:col-start-3
+                md:col-span-6
+                md:text-[clamp(26px,3.2vw,60px)]
+              "
+            >
+              {SERVICE_TITLES[index]}
+            </h3>
+
+            {/* DESCRIPTION */}
+
+            <p
+              className="
+                col-start-2
+                col-span-5
+                font-medium
+                text-[16px]
+                leading-[1.25]
+                tracking-[-0.015em]
+
+                md:col-start-9
+                md:col-span-4
+                md:max-w-[90%]
+                md:text-[clamp(15px,1.45vw,26px)]
+              "
+            >
               {section.description}
             </p>
-          </div>
+          </article>
         ))}
       </div>
     </section>
