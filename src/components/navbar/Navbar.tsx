@@ -52,7 +52,7 @@ function BrandTitle({
 }) {
   const reducedMotion = useReducedMotion();
 
-  const lines = ["SELECTED WORK", "(2024 — 2026)"];
+  const lines = ["GALLERY OF WORK", "(2024 — 2026)"];
 
   return (
     <div

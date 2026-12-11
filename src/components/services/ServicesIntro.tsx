@@ -156,11 +156,12 @@ lg:pb-[17vw]      "
         data-indent
         className={`
           ${textClassName}
-          w-full
-          indent-[22%]
+         w-full
+indent-[22%]
 
-          md:indent-[16.5%]
-          md:tracking-[-0.03em]!
+md:w-[97%]
+md:indent-[16.5%]
+md:tracking-[-0.03em]!
         `}
       >
         {firstParagraph}

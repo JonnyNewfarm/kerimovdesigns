@@ -164,7 +164,7 @@ lg:py-24
                 text-[clamp(24px,6vw,36px)]
                 leading-[1]
                 tracking-[-0.025em]
-                md:max-w-[94%]
+                md:max-w-[90%]
                 md:text-[clamp(26px,3.2vw,54px)]
               "
             >
