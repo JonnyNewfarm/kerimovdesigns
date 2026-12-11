@@ -13,6 +13,7 @@ export function useInfiniteProjectControls(
   >,
   onProjectOpen?: (plane: ActivePlane) => void,
   onProjectClose?: () => void,
+  active = true,
 ) {
   const containerRef = useRef<HTMLElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -203,6 +204,7 @@ const closeProject = useCallback((updateUrl = true) => {    if (!selectedRef.cur
   }, [projects]);
 
   useEffect(() => {
+    if (!active) return;
     const element = containerRef.current;
     if (!element) return;
 
@@ -236,16 +238,50 @@ stepMedia(direction, true);        return;
 
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
-  }, [stepMedia]);
+  }, [active, stepMedia]);
 
   useEffect(() => {
+    if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeProject();
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closeProject]);
+  }, [active, closeProject]);
+
+  // Leaving the portfolio must not change the URL or leave a project open.
+  useEffect(() => {
+    if (active) return;
+
+    transitionRef.current?.kill();
+    imageTweenRef.current?.kill();
+    coverMorphTweenRef.current?.kill();
+
+    if (openingTimerRef.current !== null) {
+      window.clearTimeout(openingTimerRef.current);
+      openingTimerRef.current = null;
+    }
+
+    selectedRef.current = null;
+    closingRef.current = false;
+    progress.current.value = 0;
+    imageProgress.current.value = 0;
+    coverMorph.current.value = 0;
+    imageWheelRef.current = 0;
+    currentMediaIndexRef.current = 0;
+    pressedRef.current = null;
+    pressedPlaneRef.current = null;
+    pressedMediaRef.current = false;
+    pointer.current.active = false;
+    pointer.current.moved = false;
+
+    setSelected(null);
+    setHovered(null);
+    setClosing(false);
+    setDetailsReady(false);
+    setCurrentMediaIndex(0);
+  }, [active]);
 
   useEffect(() => {
     return () => {

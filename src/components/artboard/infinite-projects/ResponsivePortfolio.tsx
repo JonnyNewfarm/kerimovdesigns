@@ -8,6 +8,7 @@ import MobilePortfolio from "../mobile/MobilePortfolio";
 
 type Props = {
   projects: InfiniteProject[];
+  active?: boolean;
 };
 
 function LoadingCover() {
@@ -21,7 +22,10 @@ const DesktopPortfolio = dynamic(() => import("../InfiniteProjectsScene"), {
   loading: () => <LoadingCover />,
 });
 
-export default function ResponsivePortfolio({ projects }: Props) {
+export default function ResponsivePortfolio({
+  projects,
+  active = true,
+}: Props) {
   const [mobile, setMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -31,7 +35,6 @@ export default function ResponsivePortfolio({ projects }: Props) {
     };
 
     update();
-
     media.addEventListener("change", update);
 
     return () => {
@@ -40,11 +43,11 @@ export default function ResponsivePortfolio({ projects }: Props) {
   }, []);
 
   if (mobile === null) {
-    return <LoadingCover />;
+    return active ? <LoadingCover /> : null;
   }
 
   if (mobile) {
-    return <MobilePortfolio projects={projects} />;
+    return active ? <MobilePortfolio projects={projects} /> : null;
   }
 
   return <DesktopPortfolio projects={projects} />;

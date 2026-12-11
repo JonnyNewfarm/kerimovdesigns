@@ -54,6 +54,7 @@ function getProjectIdFromPath(pathname: string) {
 
 export default function InfiniteProjectsScene({ projects }: Props) {
   const pathname = usePathname();
+  const isPortfolioRoute = pathname === "/" || pathname.startsWith("/project/");
 
   const [currentPath, setCurrentPath] = useState(() => normalizePath(pathname));
 
@@ -83,7 +84,6 @@ export default function InfiniteProjectsScene({ projects }: Props) {
 
   const [threeReady, setThreeReady] = useState(false);
   const [imageRevealStarted, setImageRevealStarted] = useState(false);
-  const [mountCanvas, setMountCanvas] = useState(false);
 
   useEffect(() => {
     setSceneRevealReady(false);
@@ -180,6 +180,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     imageHitTestRef,
     onProjectOpen,
     onProjectClose,
+    isPortfolioRoute,
   );
 
   const handleProjectHoverChange = useCallback(
@@ -190,8 +191,22 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     [handleHoverChange],
   );
 
+  // Clear scene-local interaction state while the Canvas is paused.
+  useEffect(() => {
+    if (isPortfolioRoute) return;
+
+    projectMediaTweenRef.current?.kill();
+    projectMediaTweenRef.current = null;
+    projectMediaJump.current = null;
+    lastMousePosition.current = null;
+    setIsOverProject(false);
+    setProjectMenuHovered(false);
+    setProjectNavIndex(0);
+  }, [isPortfolioRoute]);
+
   // PROJECT DEEP LINKS
   useEffect(() => {
+    if (!isPortfolioRoute) return;
     const targetProjectId = getProjectIdFromPath(currentPath);
 
     if (targetProjectId !== null) {
@@ -226,6 +241,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       closeProject(false);
     }
   }, [
+    isPortfolioRoute,
     currentPath,
     projects,
     selected,
@@ -265,7 +281,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
 
   // PROJECT MEDIA NAVIGATION
   useEffect(() => {
-    if (!selected) {
+    if (!isPortfolioRoute || !selected) {
       setProjectMenuHovered(false);
       setProjectNavIndex(0);
       return;
@@ -295,7 +311,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
     return () => {
       window.cancelAnimationFrame(frame);
     };
-  }, [selected, mediaCount, imageProgress]);
+  }, [isPortfolioRoute, selected, mediaCount, imageProgress]);
 
   const selectProjectMedia = useCallback(
     (index: number) => {
@@ -465,10 +481,15 @@ export default function InfiniteProjectsScene({ projects }: Props) {
 
       <ProjectBackdrop backdropRef={backdropRef} />
 
-      <ProjectIntro visible={imageRevealStarted && !selected && !closing} />
+      <ProjectIntro
+        visible={
+          isPortfolioRoute && imageRevealStarted && !selected && !closing
+        }
+      />
 
       {/* THREE.JS PROJECTS */}
       <Canvas
+        frameloop={isPortfolioRoute ? "always" : "never"}
         className="!absolute !inset-0 !z-10"
         camera={{
           position: [0, 0, 1200],
@@ -508,7 +529,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
 
           <SceneReadySignal onReady={handleThreeReady} />
 
-          <SceneImageReveal start={imageRevealStarted} />
+          {isPortfolioRoute && <SceneImageReveal start={imageRevealStarted} />}
         </Suspense>
       </Canvas>
 
