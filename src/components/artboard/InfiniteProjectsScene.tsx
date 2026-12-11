@@ -537,13 +537,12 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       <Canvas
         frameloop="always"
         className="!absolute !inset-0 !z-10"
+        style={{ opacity: canvasVisible ? 1 : 0 }}
         camera={CAMERA_OPTIONS}
         dpr={CANVAS_DPR}
         gl={GL_OPTIONS}
       >
         <PixelPerspectiveCamera />
-
-        {/* Keep Canvas mounted, but reset the gallery on route return. */}
 
         <Suspense fallback={null}>
           <ProjectGallery
