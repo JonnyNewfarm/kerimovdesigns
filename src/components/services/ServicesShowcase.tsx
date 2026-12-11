@@ -1,4 +1,17 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CustomEase } from "gsap/CustomEase";
+
 import { SECTIONS } from "./servicesData";
+
+gsap.registerPlugin(SplitText, ScrollTrigger, CustomEase);
+
+CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 const SERVICE_TITLES = [
   "Visual identity",
@@ -9,8 +22,56 @@ const SERVICE_TITLES = [
 ];
 
 export default function ServicesShowcase() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const descriptions = Array.from(
+        section.querySelectorAll<HTMLElement>("[data-description]"),
+      );
+
+      const splits = descriptions.map((description) =>
+        SplitText.create(description, {
+          type: "lines",
+          mask: "lines",
+          linesClass: "reveal-line",
+          autoSplit: true,
+
+          onSplit(self) {
+            return gsap.from(self.lines, {
+              yPercent: 110,
+              duration: 1.25,
+              stagger: 0.1,
+              ease: "services-unmask",
+              force3D: true,
+
+              scrollTrigger: {
+                trigger: description,
+                start: "top 90%",
+                once: true,
+              },
+            });
+          },
+        }),
+      );
+
+      return () => {
+        splits.forEach((split) => split.revert());
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       className="
         mx-auto
         w-full
@@ -86,6 +147,7 @@ export default function ServicesShowcase() {
             {/* DESCRIPTION */}
 
             <p
+              data-description
               className="
                 col-start-2
                 col-span-5

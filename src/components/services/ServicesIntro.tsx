@@ -77,7 +77,7 @@ export default function ServicesIntro() {
 
           md:w-[34%]
           md:text-[clamp(16px,1.55vw,28px)]
-          md:leading-[1.25]
+          md:leading-[1.05]
         "
       >
         {INTRO}
@@ -112,10 +112,11 @@ export default function ServicesIntro() {
       tracking-normal
 
       md:col-start-9
+      ml-3
       lg:justify-self-center
     "
         >
-          (0-5)
+          (01-05)
         </span>
       </div>
     </section>
