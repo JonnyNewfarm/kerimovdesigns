@@ -1,7 +1,7 @@
 export const EMAIL = "rustam-98@hotmail.com";
 
 export const INTRO =
-  "I'm Rustam Kerimov, a graphic designer exploring branding, typography, art direction and motion. Creating distinctive visual experiences across branding, logo design, editorial work and animation. Combining thoughtful composition, experimentation and attention to detail, I aim to give every project its own character and visual identity. My approach is driven by curiosity and a desire to create work that feels both purposeful and distinctive.";
+  "I'm Rustam Kerimov, a graphic designer exploring branding, typography, art direction and motion. Creating distinctive visual experiences across branding, logo design, editorial work and animation. Combining thoughtful composition, experimentation and attention to detail, I aim to give every project its own character and visual identity. My approach is driven by curiosity and a desire to create work that feels both purposeful and distinctive. I enjoy exploring different visual directions and finding new ways to communicate ideas through design.";
 export const SECTIONS = [
   {
     title: "Visual Identities",

@@ -124,12 +124,12 @@ export default function ServicesIntro() {
   }, []);
 
   const textClassName = `
-    font-semibold
+    font-medium
     text-[clamp(16px,5.2vw,23px)]
     leading-[1.02]
     tracking-[-0.015em]
 
-    md:text-[clamp(32px,3.6vw,64px)]
+    md:text-[clamp(32px,3.8vw,64px)]
     md:leading-[0.94]
     md:tracking-[-0.015em]
   `;
