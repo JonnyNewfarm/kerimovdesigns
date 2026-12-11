@@ -150,8 +150,8 @@ function MorphPlane({ progressRef }: Props) {
     const fromAspect = getAspect(fromTexture);
     const toAspect = getAspect(toTexture);
 
-    const maxWidth = viewport.width;
-    const maxHeight = viewport.height * 0.95;
+    const maxWidth = viewport.width * 1;
+    const maxHeight = viewport.height * IMAGE_HEIGHT_FACTOR;
 
     function getSize(aspect: number) {
       const width = Math.min(maxWidth, maxHeight * aspect);
@@ -215,11 +215,14 @@ export default function ServicesMorphImage({ progressRef }: Props) {
     <div
       ref={containerRef}
       className="
-  relative
-  h-[36svh]
-  w-full
-  md:h-[85svh]
-"
+        relative
+        h-[36svh]
+        w-full
+        md:h-[76svh]
+      "
+      style={{
+        maxWidth: IMAGE_WIDTH,
+      }}
     >
       <Canvas
         frameloop={isInView ? "always" : "demand"}

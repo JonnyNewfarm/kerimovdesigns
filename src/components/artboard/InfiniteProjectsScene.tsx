@@ -535,7 +535,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       {/* THREE.JS PROJECTS */}
 
       <Canvas
-        frameloop={isPortfolioRoute ? "always" : "never"}
+        frameloop="always"
         className="!absolute !inset-0 !z-10"
         style={{
           opacity: canvasVisible ? 1 : 0,
@@ -548,37 +548,38 @@ export default function InfiniteProjectsScene({ projects }: Props) {
 
         {/* Keep Canvas mounted, but reset the gallery on route return. */}
 
-        {isPortfolioRoute && (
-          <Suspense key={canvasVisit.id} fallback={null}>
-            <ProjectGallery
-              projects={projects}
-              scrollTarget={scrollTarget}
-              selected={selected}
-              progress={progress}
-              onHoverChange={handleProjectHoverChange}
-              pressedPlaneRef={pressedPlaneRef}
-              titleRef={titleRef}
-              closingRef={closingRef}
-              profileActive={false}
-              backdropRef={backdropRef}
-              imageProgress={imageProgress}
-              mediaJump={projectMediaJump}
-              coverMorph={coverMorph}
-              imageHitTestRef={imageHitTestRef}
-              listHitTestRef={listHitTestRef}
-              pointerPositionRef={lastMousePosition}
-              initialProjectIndex={initialProjectIndex}
-            />
+        <Suspense fallback={null}>
+          <ProjectGallery
+            projects={projects}
+            scrollTarget={scrollTarget}
+            selected={selected}
+            progress={progress}
+            onHoverChange={handleProjectHoverChange}
+            pressedPlaneRef={pressedPlaneRef}
+            titleRef={titleRef}
+            closingRef={closingRef}
+            profileActive={false}
+            backdropRef={backdropRef}
+            imageProgress={imageProgress}
+            mediaJump={projectMediaJump}
+            coverMorph={coverMorph}
+            imageHitTestRef={imageHitTestRef}
+            listHitTestRef={listHitTestRef}
+            pointerPositionRef={lastMousePosition}
+            initialProjectIndex={initialProjectIndex}
+          />
 
-            <SceneReadySignal onReady={handleThreeReady} />
+          <SceneReadySignal onReady={handleThreeReady} />
 
+          {isPortfolioRoute && (
             <SceneImageReveal
+              key={canvasVisit.id}
               start={imageRevealStarted}
               visitId={canvasVisit.id}
               onFrameReady={handleCanvasPainted}
             />
-          </Suspense>
-        )}
+          )}
+        </Suspense>
       </Canvas>
 
       {/* STATIC PORTRAIT */}
