@@ -327,22 +327,24 @@ export default function Navbar() {
   return (
     <nav
       aria-label="Main navigation"
-      className="
-        fixed
-        inset-x-0
-        top-0
-        z-[100]
-        w-full
-        bg-transparent
-        px-[5%]
-        pb-4
-        pt-6
-        text-color
+      className={`
+  fixed
+  inset-x-0
+  top-0
+  z-[100]
+  w-full
+  bg-transparent
+  px-[5%]
+  pb-4
+  pt-6
+  text-color
 
-        md:px-[1.8%]
-        md:pb-0
-        md:pt-[18px]
-      "
+  md:px-[1.8%]
+  md:pb-0
+  md:pt-[18px]
+
+  ${isServicesRoute ? "md:absolute" : ""}
+`}
     >
       <div
         className={`
