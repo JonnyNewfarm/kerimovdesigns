@@ -275,6 +275,8 @@ export default function Navbar() {
 
   // SERVICES → HOME
 
+  // SERVICES → HOME
+
   const navigateToHome = (event: NavigationEvent) => {
     const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
@@ -288,6 +290,8 @@ export default function Navbar() {
     if (isLeavingServices) return;
 
     setIsLeavingServices(true);
+
+    window.dispatchEvent(new Event("services:leave"));
 
     navigationTimeoutRef.current = setTimeout(() => {
       navigationTimeoutRef.current = null;

@@ -13,15 +13,22 @@ CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 export default function ServicesIntro() {
   const textRef = useRef<HTMLParagraphElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const numberRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const text = textRef.current;
+    const title = titleRef.current;
+    const number = numberRef.current;
 
-    if (!text) return;
+    if (!text || !title || !number) return;
 
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      let leaving = false;
+      let exitTimeline: gsap.core.Timeline | null = null;
+
       const split = SplitText.create(text, {
         type: "lines",
         mask: "lines",
@@ -29,6 +36,11 @@ export default function ServicesIntro() {
         autoSplit: true,
 
         onSplit(self) {
+          if (leaving) {
+            gsap.set(self.lines, { yPercent: 110 });
+            return;
+          }
+
           return gsap.from(self.lines, {
             yPercent: 110,
             duration: 1.25,
@@ -39,7 +51,54 @@ export default function ServicesIntro() {
         },
       });
 
-      return () => split.revert();
+      const handleLeave = () => {
+        if (leaving) return;
+
+        leaving = true;
+
+        gsap.killTweensOf(split.lines);
+
+        exitTimeline = gsap.timeline();
+
+        exitTimeline
+          .to(
+            split.lines,
+            {
+              yPercent: 110,
+              duration: 0.22,
+              stagger: {
+                amount: 0.06,
+                from: "end",
+              },
+              ease: "power2.in",
+              force3D: true,
+            },
+            0,
+          )
+          .to(
+            [title, number],
+            {
+              yPercent: 110,
+              duration: 0.28,
+              ease: "power2.in",
+              force3D: true,
+            },
+            0,
+          );
+      };
+
+      window.addEventListener("services:leave", handleLeave);
+
+      return () => {
+        window.removeEventListener("services:leave", handleLeave);
+
+        exitTimeline?.kill();
+        split.revert();
+
+        gsap.set([title, number], {
+          clearProps: "transform",
+        });
+      };
     });
 
     return () => mm.revert();
@@ -87,36 +146,50 @@ export default function ServicesIntro() {
 
       <div
         className="
-    grid
-    w-full
-    grid-cols-6
-    items-baseline
-    gap-x-3
-    font-black
-    uppercase
-    leading-[0.95]
-    tracking-[-0.015em]
-    text-[clamp(26px,3.2vw,60px)]
+          grid
+          w-full
+          grid-cols-6
+          items-baseline
+          gap-x-3
+          font-black
+          uppercase
+          leading-[0.95]
+          tracking-[-0.015em]
+          text-[clamp(26px,3.2vw,60px)]
 
-    md:grid-cols-12
-    lg:gap-x-5
-  "
+          md:grid-cols-12
+          lg:gap-x-5
+        "
       >
-        <h2 className="col-start-1 col-span-4 md:col-span-6">SERVICES</h2>
+        <h2
+          className="
+            col-start-1
+            col-span-4
+            overflow-hidden
+            md:col-span-6
+          "
+        >
+          <span ref={titleRef} className="block">
+            SERVICES
+          </span>
+        </h2>
 
         <span
           className="
-      col-start-5
-      col-span-2
-      text-[0.45em]
-      tracking-normal
+            col-start-5
+            col-span-2
+            overflow-hidden
+            text-[0.45em]
+            tracking-normal
 
-      md:col-start-9
-      ml-3
-      lg:justify-self-center
-    "
+            md:col-start-9
+            ml-3
+            lg:justify-self-center
+          "
         >
-          (01-05)
+          <span ref={numberRef} className="block">
+            (01-05)
+          </span>
         </span>
       </div>
     </section>
