@@ -82,18 +82,20 @@ export default function ServicesFooter() {
       <div
         className="
           mx-auto
-          grid w-full
+          grid
+          w-full
           grid-cols-2
           items-start
           gap-x-3
           px-4
-          pt-16 pb-5
+          pt-16
+          pb-5
           font-medium
           text-[clamp(19px,5.6vw,24px)]
           leading-[1.2]
           tracking-[-0.025em]
 
-          lg:grid-cols-4
+          lg:grid-cols-5
           lg:items-end
           lg:gap-8
           lg:px-[1.8%]
@@ -109,9 +111,12 @@ export default function ServicesFooter() {
         <div
           className="
             order-1
-            flex min-w-0 flex-col
+            flex
+            min-w-0
+            flex-col
             items-start
             gap-2
+
             lg:order-2
             lg:gap-0
           "
@@ -149,9 +154,12 @@ export default function ServicesFooter() {
           aria-label="Footer navigation"
           className="
             order-2
-            flex min-w-0 flex-col
+            flex
+            min-w-0
+            flex-col
             items-start
             gap-2
+
             lg:order-3
             lg:gap-0
           "
@@ -172,9 +180,11 @@ export default function ServicesFooter() {
             order-3
             col-span-2
             mt-[clamp(120px,40vw,180px)]
-            flex flex-col
+            flex
+            flex-col
             items-start
             gap-4
+
             lg:hidden
           "
         >
@@ -183,22 +193,34 @@ export default function ServicesFooter() {
           <p>© {year} Rustam Kerimov</p>
         </div>
 
-        {/* LOCATION & COPYRIGHT — DESKTOP */}
+        {/* COPYRIGHT — DESKTOP */}
 
         <div
           className="
             hidden
             min-w-0
-            flex-col
-            items-start
             self-end
+
             lg:order-1
-            lg:flex
+            lg:block
+          "
+        >
+          <p>© {year} Rustam Kerimov</p>
+        </div>
+
+        {/* LOCATION — DESKTOP */}
+
+        <div
+          className="
+            hidden
+            min-w-0
+            self-end
+
+            lg:order-4
+            lg:block
           "
         >
           <p>Oslo, Norway</p>
-
-          <p>© {year} Rustam Kerimov</p>
         </div>
 
         {/* CREDITS — DESKTOP */}
@@ -209,7 +231,8 @@ export default function ServicesFooter() {
             min-w-0
             self-end
             text-right
-            lg:order-4
+
+            lg:order-5
             lg:block
             lg:justify-self-end
           "
