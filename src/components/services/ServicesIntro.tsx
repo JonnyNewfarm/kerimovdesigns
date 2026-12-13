@@ -171,7 +171,7 @@ export default function ServicesIntro() {
           items-start
           gap-7
 
-          md:gap-[6vw]
+          md:gap-[4vw]
         "
       >
         {/* PROFILE */}
