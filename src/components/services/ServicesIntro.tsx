@@ -11,95 +11,132 @@ gsap.registerPlugin(SplitText, CustomEase);
 
 CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
+const APPROACH =
+  "Driven by curiosity, experimentation and attention to detail, I explore how typography, composition and motion can work together to create distinctive visual experiences. I believe that every project deserves its own visual language, shaped through a balance of thoughtful decisions, creative exploration and a willingness to challenge conventions.";
+
 export default function ServicesIntro() {
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const titleRef = useRef<HTMLSpanElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
+  const servicesRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const text = textRef.current;
-    const title = titleRef.current;
+    const content = contentRef.current;
     const number = numberRef.current;
+    const services = servicesRef.current;
 
-    if (!text || !title || !number) return;
+    if (!content || !number || !services) return;
 
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      let leaving = false;
-      let exitTimeline: gsap.core.Timeline | null = null;
+    mm.add(
+      {
+        desktop: "(min-width: 768px)",
+        mobile: "(max-width: 767px)",
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
 
-      const split = SplitText.create(text, {
-        type: "lines",
-        mask: "lines",
-        linesClass: "reveal-line",
-        autoSplit: true,
+        let leaving = false;
+        let exitTimeline: gsap.core.Timeline | null = null;
 
-        onSplit(self) {
-          if (leaving) {
-            gsap.set(self.lines, { yPercent: 110 });
-            return;
-          }
+        const bottomElements = context.conditions?.desktop
+          ? [services, number]
+          : [number];
 
-          return gsap.from(self.lines, {
-            yPercent: 110,
-            duration: 1.25,
-            stagger: 0.1,
-            ease: "services-unmask",
-            force3D: true,
-          });
-        },
-      });
+        const elements = Array.from(
+          content.querySelectorAll<HTMLElement>("[data-services-reveal]"),
+        ).filter((element) => element.getClientRects().length > 0);
 
-      const handleLeave = () => {
-        if (leaving) return;
+        const splits = elements.map((element) =>
+          SplitText.create(element, {
+            type: "lines",
+            mask: "lines",
+            linesClass: "reveal-line",
+            autoSplit: true,
 
-        leaving = true;
+            onSplit(self) {
+              if (leaving) {
+                gsap.set(self.lines, { yPercent: 110 });
+                return;
+              }
 
-        gsap.killTweensOf(split.lines);
-
-        exitTimeline = gsap.timeline();
-
-        exitTimeline
-          .to(
-            split.lines,
-            {
-              yPercent: 110,
-              duration: 0.22,
-              stagger: {
-                amount: 0.06,
-                from: "end",
-              },
-              ease: "power2.in",
-              force3D: true,
+              return gsap.from(self.lines, {
+                yPercent: 110,
+                duration: 1.25,
+                stagger: 0.1,
+                ease: "services-unmask",
+                force3D: true,
+              });
             },
-            0,
-          )
-          .to(
-            [title, number],
-            {
-              yPercent: 110,
-              duration: 0.28,
-              ease: "power2.in",
-              force3D: true,
-            },
-            0,
-          );
-      };
+          }),
+        );
 
-      window.addEventListener("services:leave", handleLeave);
+        // BOTTOM — REVEAL IN
 
-      return () => {
-        window.removeEventListener("services:leave", handleLeave);
-
-        exitTimeline?.kill();
-        split.revert();
-
-        gsap.set([title, number], {
-          clearProps: "transform",
+        gsap.from(bottomElements, {
+          yPercent: 110,
+          duration: 1.25,
+          ease: "services-unmask",
+          force3D: true,
         });
-      };
-    });
+
+        // REVERSE REVEAL
+
+        const handleLeave = () => {
+          if (leaving) return;
+
+          leaving = true;
+
+          const lines = splits.flatMap((split) => split.lines);
+
+          gsap.killTweensOf(lines);
+          gsap.killTweensOf(bottomElements);
+
+          exitTimeline = gsap.timeline();
+
+          exitTimeline
+            .to(
+              lines,
+              {
+                yPercent: 110,
+                duration: 0.22,
+                stagger: {
+                  amount: 0.06,
+                  from: "end",
+                },
+                ease: "power2.in",
+                force3D: true,
+              },
+              0,
+            )
+            .to(
+              bottomElements,
+              {
+                yPercent: 110,
+                duration: 0.28,
+                ease: "power2.in",
+                force3D: true,
+              },
+              0,
+            );
+        };
+
+        window.addEventListener("services:leave", handleLeave);
+
+        return () => {
+          window.removeEventListener("services:leave", handleLeave);
+
+          exitTimeline?.kill();
+
+          splits.forEach((split) => split.revert());
+
+          gsap.set(bottomElements, {
+            clearProps: "transform",
+          });
+        };
+      },
+    );
 
     return () => mm.revert();
   }, []);
@@ -119,30 +156,132 @@ export default function ServicesIntro() {
         pb-4
 
         md:px-[1.8%]
-        md:pt-[clamp(110px,11vw,200px)]
-        md:pb-[1.vw]
+        md:pt-[clamp(150px,17vw,325px)]
+        md:pb-[1vw]
       "
     >
-      {/* INTRO */}
+      {/* PROFILE / APPROACH */}
 
-      <p
-        ref={textRef}
+      <div
+        ref={contentRef}
         className="
+          flex
           w-full
-          font-medium
-          text-[clamp(16px,5.2vw,23px)]
-          leading-[1.2]
-          tracking-[-0.025em]
+          flex-col
+          items-start
+          gap-7
 
-          md:w-[34%]
-          md:text-[clamp(16px,1.55vw,28px)]
-          md:leading-[1.05]
+          md:gap-[6vw]
         "
       >
-        {INTRO}
-      </p>
+        {/* PROFILE */}
 
-      {/* HERO BOTTOM LINE */}
+        <div
+          className="
+            grid
+            w-full
+            grid-cols-6
+            items-start
+            gap-x-3
+
+            md:grid-cols-12
+            lg:gap-x-5
+          "
+        >
+          <h2
+            data-services-reveal
+            className="
+              col-span-6
+              mb-2
+              font-black
+              text-[clamp(20px,6vw,26px)]
+              leading-none
+              tracking-[-0.025em]
+
+              md:col-span-6
+              md:mb-0
+              md:text-[clamp(18px,1.8vw,34px)]
+            "
+          >
+            (Profile)
+          </h2>
+
+          <p
+            data-services-reveal
+            className="
+              col-span-6
+              font-medium
+              text-[clamp(16px,5.2vw,23px)]
+              leading-[1.2]
+              tracking-[-0.025em]
+
+              md:col-start-7
+              md:col-span-4
+              md:text-[clamp(16px,1.25vw,24px)]
+              md:leading-[1.15]
+
+              lg:col-span-3
+            "
+          >
+            {INTRO}
+          </p>
+        </div>
+
+        {/* APPROACH */}
+
+        <div
+          className="
+            grid
+            w-full
+            grid-cols-6
+            items-start
+            gap-x-3
+
+            md:grid-cols-12
+            lg:gap-x-5
+          "
+        >
+          <h2
+            data-services-reveal
+            className="
+              col-span-6
+              mb-2
+              font-black
+              text-[clamp(20px,6vw,26px)]
+              leading-none
+              tracking-[-0.025em]
+
+              md:col-span-6
+              md:mb-0
+              md:text-[clamp(18px,1.8vw,34px)]
+            "
+          >
+            (My approach)
+          </h2>
+
+          <p
+            data-services-reveal
+            className="
+              col-span-6
+              font-medium
+              text-[clamp(16px,5.2vw,23px)]
+              leading-[1.2]
+              tracking-[-0.025em]
+
+              md:col-start-7
+              md:col-span-4
+              md:text-[clamp(16px,1.25vw,24px)]
+              md:leading-[1.15]
+
+              lg:col-span-3
+            "
+          >
+            {APPROACH}
+          </p>
+        </div>
+      </div>
+
+      {/* HERO BOTTOM */}
 
       <div
         className="
@@ -152,39 +291,45 @@ export default function ServicesIntro() {
           items-baseline
           gap-x-3
           font-black
-          uppercase
-          leading-[0.95]
+          leading-none
           tracking-[-0.015em]
-          text-[clamp(26px,3.2vw,60px)]
+          text-[clamp(20px,6vw,26px)]
 
           md:grid-cols-12
+          md:text-[clamp(18px,1.4vw,34px)]
+
           lg:gap-x-5
         "
       >
-        <h2
-          className="
-            col-start-1
-            col-span-4
-            overflow-hidden
-            md:col-span-6
-          "
-        >
-          <span ref={titleRef} className="block">
-            SERVICES
-          </span>
-        </h2>
+        {/* SERVICES — DESKTOP ONLY */}
 
         <span
           className="
-            col-start-5
-            col-span-2
+            hidden
             overflow-hidden
-            text-[0.45em]
-            tracking-normal
 
-            md:col-start-9
-            ml-3
-            lg:justify-self-center
+            md:col-start-7
+            md:col-span-3
+            md:block
+          "
+        >
+          <span ref={servicesRef} className="block">
+            Services
+          </span>
+        </span>
+
+        {/* NUMBER */}
+
+        <span
+          className="
+            col-start-1
+            col-span-6
+            overflow-hidden
+            whitespace-nowrap
+
+            md:col-start-10
+            md:col-span-3
+            md:text-right
           "
         >
           <span ref={numberRef} className="block">

@@ -84,7 +84,7 @@ function BrandTitle({
 
   const lines =
     current === "services"
-      ? ["WHAT DO I OFFER?"]
+      ? ["CREATIVE PRACTICE", "& VISUAL DIRECTION"]
       : current === "home"
         ? ["GALLERY OF WORK", "(2024 — 2026)"]
         : [];
