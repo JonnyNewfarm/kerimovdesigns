@@ -193,14 +193,14 @@ export default function ServicesIntro() {
             className="
               col-span-6
               mb-2
-              font-black
+              font-bold
               text-[clamp(20px,6vw,26px)]
               leading-none
               tracking-[-0.025em]
 
               md:col-span-6
               md:mb-0
-              md:text-[clamp(18px,1.8vw,34px)]
+              md:text-[clamp(18px,1.4vw,34px)]
             "
           >
             (Profile)
@@ -246,14 +246,14 @@ export default function ServicesIntro() {
             className="
               col-span-6
               mb-2
-              font-black
+              font-bold
               text-[clamp(20px,6vw,26px)]
               leading-none
               tracking-[-0.025em]
 
               md:col-span-6
               md:mb-0
-              md:text-[clamp(18px,1.8vw,34px)]
+              md:text-[clamp(18px,1.4vw,34px)]
             "
           >
             (My approach)
