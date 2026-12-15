@@ -18,13 +18,15 @@ export default function ServicesIntro() {
   const contentRef = useRef<HTMLDivElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
   const servicesRef = useRef<HTMLSpanElement>(null);
+  const bottomIntroRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const content = contentRef.current;
     const number = numberRef.current;
     const services = servicesRef.current;
+    const bottomIntro = bottomIntroRef.current;
 
-    if (!content || !number || !services) return;
+    if (!content || !number || !services || !bottomIntro) return;
 
     const mm = gsap.matchMedia();
 
@@ -41,7 +43,7 @@ export default function ServicesIntro() {
         let exitTimeline: gsap.core.Timeline | null = null;
 
         const bottomElements = context.conditions?.desktop
-          ? [services, number]
+          ? [bottomIntro, services, number]
           : [number];
 
         const elements = Array.from(
@@ -188,6 +190,8 @@ export default function ServicesIntro() {
             lg:gap-x-5
           "
         >
+          {/* MOBILE TITLE */}
+
           <h2
             data-services-reveal
             className="
@@ -198,9 +202,7 @@ export default function ServicesIntro() {
               leading-none
               tracking-[-0.025em]
 
-              md:col-span-6
-              md:mb-0
-              md:text-[clamp(18px,1.4vw,34px)]
+              md:hidden
             "
           >
             (Profile)
@@ -209,19 +211,18 @@ export default function ServicesIntro() {
           <p
             data-services-reveal
             className="
-              col-span-6
-              font-medium
-              text-[clamp(16px,5.2vw,23px)]
-              leading-[1.2]
-              tracking-[-0.025em]
+  col-span-6
+  font-medium
+  text-[clamp(16px,5.2vw,23px)]
+  leading-[1.2]
+  tracking-[-0.025em]
 
-              md:col-start-7
-              md:col-span-4
-              md:text-[clamp(16px,1.25vw,24px)]
-              md:leading-[1.15]
+  md:col-[7/span_4]
+  md:text-[clamp(16px,1.25vw,24px)]
+  md:leading-[1.15]
 
-              lg:col-span-3
-            "
+  lg:col-[7/span_3]
+"
           >
             {INTRO}
           </p>
@@ -241,6 +242,8 @@ export default function ServicesIntro() {
             lg:gap-x-5
           "
         >
+          {/* MOBILE TITLE */}
+
           <h2
             data-services-reveal
             className="
@@ -251,9 +254,7 @@ export default function ServicesIntro() {
               leading-none
               tracking-[-0.025em]
 
-              md:col-span-6
-              md:mb-0
-              md:text-[clamp(18px,1.4vw,34px)]
+              md:hidden
             "
           >
             (My approach)
@@ -262,19 +263,18 @@ export default function ServicesIntro() {
           <p
             data-services-reveal
             className="
-              col-span-6
-              font-medium
-              text-[clamp(16px,5.2vw,23px)]
-              leading-[1.2]
-              tracking-[-0.025em]
+  col-span-6
+  font-medium
+  text-[clamp(16px,5.2vw,23px)]
+  leading-[1.2]
+  tracking-[-0.025em]
 
-              md:col-start-7
-              md:col-span-4
-              md:text-[clamp(16px,1.25vw,24px)]
-              md:leading-[1.15]
+  md:col-[7/span_4]
+  md:text-[clamp(16px,1.25vw,24px)]
+  md:leading-[1.15]
 
-              lg:col-span-3
-            "
+  lg:col-[7/span_3]
+"
           >
             {APPROACH}
           </p>
@@ -296,11 +296,35 @@ export default function ServicesIntro() {
           text-[clamp(20px,6vw,26px)]
 
           md:grid-cols-12
+          md:items-end
           md:text-[clamp(18px,1.4vw,34px)]
 
           lg:gap-x-5
         "
       >
+        {/* BOTTOM INTRO — DESKTOP ONLY */}
+
+        <span
+          className="
+            hidden
+            overflow-hidden
+
+            md:col-start-1
+            md:col-span-3
+            md:block
+            md:font-medium
+            md:text-[clamp(14px,1.1vw,20px)]
+            md:leading-[1.15]
+            md:tracking-[-0.025em]
+          "
+        >
+          <span ref={bottomIntroRef} className="block">
+            A closer look at my
+            <br />
+            creative practice.
+          </span>
+        </span>
+
         {/* SERVICES — DESKTOP ONLY */}
 
         <span
@@ -333,7 +357,7 @@ export default function ServicesIntro() {
           "
         >
           <span ref={numberRef} className="block">
-            (01-05)
+            (01–05)
           </span>
         </span>
       </div>

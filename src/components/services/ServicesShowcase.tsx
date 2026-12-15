@@ -90,7 +90,7 @@ export default function ServicesShowcase() {
           flex-col
           gap-12
 
-          md:gap-[4vw]
+          md:gap-[2vw]
         "
       >
         {SECTIONS.map((section, index) => (
@@ -103,7 +103,10 @@ export default function ServicesShowcase() {
               gap-x-3
               gap-y-3
 
-              md:grid-cols-12
+             md:grid-cols-12
+md:items-start
+md:min-h-[7.5vw]
+
               lg:gap-x-5
             "
           >
