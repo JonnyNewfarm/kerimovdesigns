@@ -25,7 +25,7 @@ import { smoothstep, titleMetrics } from "./projectMath";
 import { useProjectVideo } from "./useProjectVideo";
 import { updateBackdropMask } from "../scene/updateBackdropMask";
 
-const IMAGE_HEIGHTS = [0.161, 0.207, 0.15, 0.184, 0.173, 0.219];
+const IMAGE_HEIGHTS = [0.177, 0.228, 0.165, 0.202, 0.19, 0.241];
 const MOBILE_HEIGHT_SCALE = 0.75;
 const GALLERY_BOTTOM = 0.48;
 

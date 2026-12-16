@@ -383,7 +383,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       if (Math.abs(index - from) === 1) {
         projectMediaTweenRef.current = gsap.to(imageProgress.current, {
           value: index,
-          duration: 1.08,
+          duration: 0.95,
           ease: "power3.inOut",
           overwrite: true,
         });

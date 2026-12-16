@@ -1,7 +1,7 @@
 export const OPENING_WARMUP_MS = 100;
-export const OPEN_DURATION = 0.68;
-export const CLOSE_DURATION = 0.68;
-export const CLOSE_MORPH_DURATION = 1.08;
+export const OPEN_DURATION = 0.61;
+export const CLOSE_DURATION = 0.61;
+export const CLOSE_MORPH_DURATION = 0.95;
 export const SCROLL_SMOOTHING = 9;
 export const HOVER_Z_FACTOR = 0.12;
 export const HOVER_SCALE = 1.25;

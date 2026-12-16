@@ -157,51 +157,95 @@ const closeProject = useCallback((updateUrl = true) => {    if (!selectedRef.cur
       returnToGallery();
     }
 }, [onProjectClose]);
-  const stepMedia = useCallback((direction: number, wrapOnNext = false) => {
+  const stepMedia = useCallback(
+  (direction: number, wrap = false) => {
     const opened = selectedRef.current;
-    if (!opened || closingRef.current || progress.current.value < 0.98) return;
+
+    if (
+      !opened ||
+      closingRef.current ||
+      progress.current.value < 0.98
+    ) {
+      return;
+    }
 
     const project = projects[opened.index];
+
     if (!project) return;
-    const imageCount = 1 + (project.images ?? []).filter(
-      (url) => url && url !== project.src,
-    ).length;
-    const mediaCount = imageCount + (project.srcVideo?.trim() ? 1 : 0);
-    if (mediaCount < 2 || imageTweenRef.current?.isActive()) return;
+
+    const imageCount =
+      1 +
+      (project.images ?? []).filter(
+        (url) => url && url !== project.src,
+      ).length;
+
+    const mediaCount =
+      imageCount + (project.srcVideo?.trim() ? 1 : 0);
+
+    if (mediaCount < 2 || imageTweenRef.current?.isActive()) {
+      return;
+    }
 
     const current = Math.round(imageProgress.current.value);
-    const wrapsToFirst = wrapOnNext && direction > 0 && current === mediaCount - 1;
+
+    const wrapsToFirst =
+      wrap && direction > 0 && current === mediaCount - 1;
+
+    const wrapsToLast =
+      wrap && direction < 0 && current === 0;
+
     const next = wrapsToFirst
       ? mediaCount
-      : THREE.MathUtils.clamp(current + direction, 0, mediaCount - 1);
+      : wrapsToLast
+        ? mediaCount - 1
+        : THREE.MathUtils.clamp(
+            current + direction,
+            0,
+            mediaCount - 1,
+          );
+
     if (next === current) return;
+
+    if (wrapsToLast) {
+      imageProgress.current.value = mediaCount;
+    }
 
     imageTweenRef.current = gsap.to(imageProgress.current, {
       value: next,
-      duration: 1.08,
+      duration: 0.8,
       ease: "power3.inOut",
       overwrite: true,
+
       onUpdate: () => {
-        const index = wrapsToFirst
-          ? Math.round(imageProgress.current.value) % mediaCount
-          : THREE.MathUtils.clamp(
-              Math.round(imageProgress.current.value),
-              0,
-              mediaCount - 1,
-            );
+        const index =
+          wrapsToFirst || wrapsToLast
+            ? Math.round(imageProgress.current.value) % mediaCount
+            : THREE.MathUtils.clamp(
+                Math.round(imageProgress.current.value),
+                0,
+                mediaCount - 1,
+              );
+
         if (index !== currentMediaIndexRef.current) {
           currentMediaIndexRef.current = index;
           setCurrentMediaIndex(index);
         }
       },
+
       onComplete: () => {
-        if (wrapsToFirst) imageProgress.current.value = 0;
+        if (wrapsToFirst) {
+          imageProgress.current.value = 0;
+        }
+
         const finalIndex = wrapsToFirst ? 0 : next;
+
         currentMediaIndexRef.current = finalIndex;
         setCurrentMediaIndex(finalIndex);
       },
     });
-  }, [projects]);
+  },
+  [projects],
+);
 
   useEffect(() => {
     if (!active) return;
