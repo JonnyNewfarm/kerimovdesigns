@@ -6,14 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 
 import LocalTime from "../LocalTime";
-
 import {
   setSceneRevealLeaving,
   useSceneRevealReady,
 } from "../sceneRevealState";
 
 const LINKEDIN_URL = "https://www.linkedin.com/in/rustam-kerimov-75bb5a331/";
+
 const INSTAGRAM_URL = "https://www.instagram.com/kerimov.designs/";
+
 const EMAIL_ADDRESS = "rustam-98@hotmail.com";
 
 const NAVIGATION_DELAY = 300;
@@ -21,6 +22,7 @@ const HOME_EXIT_DELAY = 650;
 const SERVICES_EXIT_DELAY = 385;
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const brandEase = [0.65, 0, 0.35, 1] as const;
 
 type NavigationEvent = {
   preventDefault: () => void;
@@ -54,10 +56,12 @@ function Reveal({
 function BrandTitle({
   isHome,
   isServices,
+  shortBrand,
   onHomeClick,
 }: {
   isHome: boolean;
   isServices: boolean;
+  shortBrand: boolean;
   onHomeClick: (event: NavigationEvent) => void;
 }) {
   const reducedMotion = useReducedMotion();
@@ -84,7 +88,7 @@ function BrandTitle({
 
   const lines =
     current === "services"
-      ? ["CREATIVE PRACTICE", "& ART DIRECTION"]
+      ? ["SERVICES"]
       : current === "home"
         ? ["GALLERY OF WORK", "(2024 — 2026)"]
         : [];
@@ -106,8 +110,10 @@ function BrandTitle({
   return (
     <div
       className="
-        relative w-fit
-        font-sans font-black
+        relative
+        w-fit
+        font-sans
+        font-black
         uppercase
         leading-[0.95]
         tracking-[-0.015em]
@@ -117,13 +123,60 @@ function BrandTitle({
       <Link
         href="/"
         onNavigate={onHomeClick}
-        className="inline-flex w-fit items-start whitespace-nowrap"
+        aria-label="Kerimov Designs — Index"
+        className="
+          inline-flex
+          w-fit
+          items-start
+          whitespace-nowrap
+        "
       >
-        <span>KERIMOV DESIGNS</span>
+        {/* KERIMOV */}
+
+        <span>KERIMOV</span>
+
+        {/* DESIGNS */}
+
+        <motion.span
+          initial={false}
+          animate={{
+            width: shortBrand ? 0 : "auto",
+          }}
+          transition={{
+            duration: reducedMotion ? 0 : 0.5,
+            ease: brandEase,
+          }}
+          className="
+            block
+            shrink-0
+            overflow-hidden
+          "
+        >
+          <motion.span
+            initial={false}
+            animate={{
+              y: shortBrand ? "-110%" : "0%",
+            }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.5,
+              ease: brandEase,
+            }}
+            className="
+              block
+              w-max
+              whitespace-pre
+            "
+          >
+            {" DESIGNS"}
+          </motion.span>
+        </motion.span>
+
+        {/* TM */}
 
         <span
           className="
-            ml-[0.1em]
+            ml-[0.2em]
+            mt-[0.18em]
             text-[0.42em]
             tracking-normal
             font-bold
@@ -134,17 +187,25 @@ function BrandTitle({
         </span>
       </Link>
 
+      {/* PAGE TITLE */}
+
       <div
         className="
           pointer-events-none
-          absolute left-0 top-full
+          absolute
+          left-0
+          top-full
           w-max
         "
       >
         {lines.map((line, lineIndex) => (
           <div
             key={`${current}-${line}`}
-            className="h-[0.95em] overflow-hidden whitespace-nowrap"
+            className="
+              h-[0.95em]
+              overflow-hidden
+              whitespace-nowrap
+            "
           >
             {Array.from(line).map((char, charIndex) => {
               const delay =
@@ -166,7 +227,7 @@ function BrandTitle({
                   transition={{
                     duration: reducedMotion ? 0 : 0.5,
                     delay: reducedMotion ? 0 : delay,
-                    ease: [0.65, 0, 0.35, 1],
+                    ease: brandEase,
                   }}
                   onAnimationComplete={() => {
                     if (visible || !isLastLetter) return;
@@ -200,6 +261,7 @@ export default function Navbar() {
   const sceneReady = useSceneRevealReady();
 
   const [isLeavingHome, setIsLeavingHome] = useState(false);
+
   const [isLeavingServices, setIsLeavingServices] = useState(false);
 
   const navigationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -275,8 +337,6 @@ export default function Navbar() {
 
   // SERVICES → HOME
 
-  // SERVICES → HOME
-
   const navigateToHome = (event: NavigationEvent) => {
     const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
@@ -332,23 +392,23 @@ export default function Navbar() {
     <nav
       aria-label="Main navigation"
       className={`
-  fixed
-  inset-x-0
-  top-0
-  z-[100]
-  w-full
-  bg-transparent
-  px-[5%]
-  pb-4
-  pt-6
-  text-color
+        fixed
+        inset-x-0
+        top-0
+        z-[100]
+        w-full
+        bg-transparent
+        px-[5%]
+        pb-4
+        pt-6
+        text-color
 
-  md:px-[1.8%]
-  md:pb-0
-  md:pt-[18px]
+        md:px-[1.8%]
+        md:pb-0
+        md:pt-[18px]
 
-  ${isServicesRoute ? "md:absolute" : ""}
-`}
+        ${isServicesRoute ? "md:absolute" : ""}
+      `}
     >
       <div
         className={`
@@ -379,6 +439,9 @@ export default function Navbar() {
           <BrandTitle
             isHome={isPortfolioRoute && sceneReady && !isLeavingHome}
             isServices={isServicesRoute && !isLeavingServices}
+            shortBrand={
+              isLeavingHome || (isServicesRoute && !isLeavingServices)
+            }
             onHomeClick={navigateToHome}
           />
         </Reveal>
@@ -411,8 +474,9 @@ export default function Navbar() {
             hidden
             lg:col-start-9
             lg:col-span-2
-            lg:justify-self-center
             lg:block
+            lg:w-[80px]
+            lg:justify-self-center
           "
         >
           <div className="flex flex-col items-start">
@@ -463,22 +527,24 @@ export default function Navbar() {
             md:col-span-3
             md:justify-self-end
 
-            lg:col-start-12
-            lg:col-span-1
+            lg:col-start-11
+            lg:col-span-2
           "
         >
           <div
             className="
               flex
               w-full
+              flex-row
               items-baseline
               justify-start
               gap-x-[0.25em]
 
               md:w-auto
-              md:flex-col
-              md:items-start
-              md:gap-x-0
+              md:justify-end
+              md:gap-x-6
+
+              lg:gap-x-8
             "
           >
             {/* INDEX */}

@@ -341,10 +341,8 @@ export default function InfiniteProjectsScene({ projects }: Props) {
         ? jump.progress >= 0.5
           ? jump.to
           : jump.from
-        : Math.max(
-            0,
-            Math.min(mediaCount - 1, Math.round(imageProgress.current.value)),
-          );
+        : Math.max(0, Math.round(imageProgress.current.value)) %
+          Math.max(1, mediaCount);
 
       setProjectNavIndex((previous) => (previous === index ? previous : index));
 
@@ -383,7 +381,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
       if (Math.abs(index - from) === 1) {
         projectMediaTweenRef.current = gsap.to(imageProgress.current, {
           value: index,
-          duration: 0.95,
+          duration: 0.97,
           ease: "power3.inOut",
           overwrite: true,
         });
