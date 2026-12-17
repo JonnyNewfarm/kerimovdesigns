@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 
-import LocalTime from "../LocalTime";
 import {
   setSceneRevealLeaving,
   useSceneRevealReady,
@@ -419,7 +418,9 @@ export default function Navbar() {
           gap-x-3
 
           md:grid-cols-12
-          lg:gap-x-5
+
+          lg:grid-cols-[45%_19%_minmax(0,1fr)_auto]
+          lg:gap-x-0
 
           ${baseText}
         `}
@@ -430,10 +431,13 @@ export default function Navbar() {
           delay={0}
           className="
             hidden
+
             md:col-start-1
             md:col-span-9
             md:block
-            lg:col-span-6
+
+            lg:col-start-1
+            lg:col-span-1
           "
         >
           <BrandTitle
@@ -452,18 +456,13 @@ export default function Navbar() {
           delay={0.08}
           className="
             hidden
-            lg:col-start-7
-            lg:col-span-2
+
+            lg:col-start-2
+            lg:col-span-1
             lg:block
           "
         >
-          <div className="flex flex-col items-start">
-            <span className="whitespace-nowrap">Oslo, Norway</span>
-
-            <span>
-              <LocalTime />
-            </span>
-          </div>
+          <span className="whitespace-nowrap">Oslo, Norway</span>
         </Reveal>
 
         {/* CONNECT */}
@@ -472,14 +471,45 @@ export default function Navbar() {
           delay={0.16}
           className="
             hidden
-            lg:col-start-9
-            lg:col-span-2
+
+            lg:col-start-3
+            lg:col-span-1
             lg:block
-            lg:w-[80px]
-            lg:justify-self-center
           "
         >
-          <div className="flex flex-col items-start">
+          <div
+            className="
+              flex
+              w-fit
+              items-baseline
+              gap-x-[0.25em]
+              whitespace-nowrap
+            "
+          >
+            {/* LINKEDIN */}
+
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              LinkedIn<span aria-hidden="true">,</span>
+            </a>
+
+            {/* INSTAGRAM */}
+
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              Instagram<span aria-hidden="true">,</span>
+            </a>
+
+            {/* EMAIL */}
+
             <button
               type="button"
               onClick={copyEmail}
@@ -494,24 +524,6 @@ export default function Navbar() {
                     : "Email"}
               </span>
             </button>
-
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              Instagram
-            </a>
-
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              LinkedIn
-            </a>
           </div>
         </Reveal>
 
@@ -527,8 +539,8 @@ export default function Navbar() {
             md:col-span-3
             md:justify-self-end
 
-            lg:col-start-11
-            lg:col-span-2
+            lg:col-start-4
+            lg:col-span-1
           "
         >
           <div
@@ -542,9 +554,6 @@ export default function Navbar() {
 
               md:w-auto
               md:justify-end
-              md:gap-x-6
-
-              lg:gap-x-8
             "
           >
             {/* INDEX */}
@@ -562,10 +571,7 @@ export default function Navbar() {
                 }
               `}
             >
-              Index
-              <span aria-hidden="true" className="md:hidden">
-                ,
-              </span>
+              Index<span aria-hidden="true">,</span>
             </Link>
 
             {/* SERVICES */}

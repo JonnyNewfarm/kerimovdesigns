@@ -11,31 +11,70 @@ gsap.registerPlugin(SplitText, CustomEase);
 
 CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
-const DESKTOP_INTRO =
-  "I'm Rustam Kerimov, a graphic designer working across visual identities, typography, art direction and motion. My practice spans branding, editorial design and visual communication, creating work that is both expressive and considered across print and digital formats.";
-
-const DESKTOP_APPROACH =
-  "Driven by curiosity, experimentation and attention to detail, I explore how typography, composition and motion can work together. My approach combines thoughtful decisions with creative exploration, allowing each project to develop its own visual language.";
+const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE TODAY"];
 
 const APPROACH =
   "Curiosity, experimentation and attention to detail guide my work, allowing each project to develop its own visual language.";
 
-const DESKTOP_GRID = `
-  md:grid-cols-[18.5%_23%_calc(8.5%_+_6px)_calc(20.5%_-_6px)_23%_6.5%]
-  lg:grid-cols-[18.5%_23%_calc(8.5%_+_10px)_calc(20.5%_-_10px)_23%_6.5%]
-`;
-
 export default function ServicesIntro() {
   const contentRef = useRef<HTMLElement>(null);
+  const titleWrapperRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const scrollRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
-  const servicesRef = useRef<HTMLSpanElement>(null);
+
+  // FIT DESKTOP TITLE
+
+  useLayoutEffect(() => {
+    const wrapper = titleWrapperRef.current;
+    const title = titleRef.current;
+
+    if (!wrapper || !title) return;
+
+    let active = true;
+
+    const fitTitle = () => {
+      if (!active || wrapper.clientWidth === 0) return;
+
+      const availableWidth = wrapper.clientWidth;
+      const currentWidth = title.getBoundingClientRect().width;
+
+      const currentSize = parseFloat(window.getComputedStyle(title).fontSize);
+
+      if (!currentWidth || !currentSize) return;
+
+      const nextSize =
+        Math.floor(currentSize * (availableWidth / currentWidth) * 100) / 100;
+
+      if (Math.abs(currentSize - nextSize) > 0.05) {
+        title.style.fontSize = `${nextSize}px`;
+      }
+    };
+
+    fitTitle();
+
+    const observer = new ResizeObserver(fitTitle);
+
+    observer.observe(wrapper);
+
+    document.fonts.ready.then(fitTitle);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+      title.style.removeProperty("font-size");
+    };
+  }, []);
+
+  // REVEAL ANIMATIONS
 
   useLayoutEffect(() => {
     const content = contentRef.current;
+    const title = titleRef.current;
+    const scroll = scrollRef.current;
     const number = numberRef.current;
-    const services = servicesRef.current;
 
-    if (!content || !number || !services) return;
+    if (!content || !title || !scroll || !number) return;
 
     const mm = gsap.matchMedia();
 
@@ -48,12 +87,30 @@ export default function ServicesIntro() {
       (context) => {
         if (!context.conditions?.motion) return;
 
+        const isDesktop = context.conditions.desktop;
+
         let leaving = false;
         let exitTimeline: gsap.core.Timeline | null = null;
 
-        const bottomElements = context.conditions?.desktop
-          ? [services, number]
-          : [number];
+        const titleLines = isDesktop
+          ? Array.from(title.querySelectorAll<HTMLElement>("[data-title-line]"))
+          : [];
+
+        const bottomElements = isDesktop ? [scroll] : [number];
+
+        // DESKTOP TITLE — LINE REVEAL IN
+
+        if (titleLines.length) {
+          gsap.from(titleLines, {
+            yPercent: 110,
+            duration: 1.25,
+            stagger: 0.12,
+            ease: "services-unmask",
+            force3D: true,
+          });
+        }
+
+        // MOBILE TEXT REVEAL
 
         const elements = Array.from(
           content.querySelectorAll<HTMLElement>("[data-services-reveal]"),
@@ -86,7 +143,7 @@ export default function ServicesIntro() {
           }),
         );
 
-        // BOTTOM — REVEAL IN
+        // SCROLL / NUMBER — REVEAL IN
 
         gsap.from(bottomElements, {
           yPercent: 110,
@@ -104,13 +161,35 @@ export default function ServicesIntro() {
 
           const lines = splits.flatMap((split) => split.lines);
 
+          gsap.killTweensOf(titleLines);
           gsap.killTweensOf(lines);
           gsap.killTweensOf(bottomElements);
 
           exitTimeline = gsap.timeline();
 
-          exitTimeline
-            .to(
+          // DESKTOP TITLE — LINE REVEAL OUT
+
+          if (titleLines.length) {
+            exitTimeline.to(
+              titleLines,
+              {
+                yPercent: 110,
+                duration: 0.25,
+                stagger: {
+                  each: 0.06,
+                  from: "end",
+                },
+                ease: "power2.in",
+                force3D: true,
+              },
+              0,
+            );
+          }
+
+          // MOBILE TEXT — REVEAL OUT
+
+          if (lines.length) {
+            exitTimeline.to(
               lines,
               {
                 yPercent: 110,
@@ -123,17 +202,21 @@ export default function ServicesIntro() {
                 force3D: true,
               },
               0,
-            )
-            .to(
-              bottomElements,
-              {
-                yPercent: 110,
-                duration: 0.28,
-                ease: "power2.in",
-                force3D: true,
-              },
-              0,
             );
+          }
+
+          // SCROLL / NUMBER — REVEAL OUT
+
+          exitTimeline.to(
+            bottomElements,
+            {
+              yPercent: 110,
+              duration: 0.28,
+              ease: "power2.in",
+              force3D: true,
+            },
+            0,
+          );
         };
 
         window.addEventListener("services:leave", handleLeave);
@@ -145,7 +228,7 @@ export default function ServicesIntro() {
 
           splits.forEach((split) => split.revert());
 
-          gsap.set(bottomElements, {
+          gsap.set([...titleLines, ...bottomElements], {
             clearProps: "transform",
           });
         };
@@ -170,87 +253,13 @@ export default function ServicesIntro() {
         pt-28
         pb-4
 
+        md:justify-end
+        md:gap-0
         md:px-[1.8%]
-        md:pt-[44.5svh]
+        md:pt-[clamp(115px,12vw,230px)]
         md:pb-[1vw]
       "
     >
-      {/* DESKTOP — PROFILE / APPROACH */}
-
-      <div
-        className={`
-          hidden
-          w-full
-          items-start
-
-          md:grid
-
-          ${DESKTOP_GRID}
-        `}
-      >
-        {/* PROFILE TITLE */}
-
-        <h2
-          data-services-reveal
-          className="
-            col-start-1
-            font-black
-            uppercase
-            text-[clamp(15px,1.4vw,30px)]
-            leading-[1.15]
-            tracking-[-0.025em]
-          "
-        >
-          Profile
-        </h2>
-
-        {/* PROFILE TEXT */}
-
-        <p
-          data-services-reveal
-          className="
-            col-start-2
-            font-medium
-            text-[clamp(13px,1.2vw,24px)]
-            leading-[1.2]
-            tracking-[-0.025em]
-          "
-        >
-          {DESKTOP_INTRO}
-        </p>
-
-        {/* APPROACH TITLE */}
-
-        <h2
-          data-services-reveal
-          className="
-            col-start-4
-            font-black
-            uppercase
-            text-[clamp(15px,1.4vw,30px)]
-            leading-[1.15]
-            tracking-[-0.025em]
-          "
-        >
-          Approach
-        </h2>
-
-        {/* APPROACH TEXT */}
-
-        <p
-          data-services-reveal
-          className="
-            col-start-5
-            font-medium
-            text-[clamp(13px,1.2vw,24px)]
-            leading-[1.2]
-            tracking-[-0.025em]
-          "
-        >
-          {DESKTOP_APPROACH}
-        </p>
-      </div>
-
       {/* MOBILE — PROFILE / APPROACH */}
 
       <div
@@ -343,59 +352,94 @@ export default function ServicesIntro() {
         </div>
       </div>
 
-      {/* HERO BOTTOM */}
+      {/* MOBILE — NUMBER */}
 
       <div
-        className={`
-          grid
-          w-full
-          grid-cols-6
-          items-baseline
+        className="
+          overflow-hidden
+          whitespace-nowrap
+          font-black
+          text-[clamp(20px,6vw,26px)]
           leading-none
           tracking-[-0.015em]
-          text-[clamp(20px,6vw,26px)]
 
-          md:items-end
-          md:text-[clamp(18px,1.4vw,34px)]
-
-          ${DESKTOP_GRID}
-        `}
+          md:hidden
+        "
       >
-        {/* SERVICES — DESKTOP ONLY */}
+        <span ref={numberRef} className="block">
+          (01–05)
+        </span>
+      </div>
 
-        <span
+      {/* DESKTOP — TITLE */}
+
+      <div
+        ref={titleWrapperRef}
+        className="
+          relative
+          hidden
+          w-full
+          [container-type:inline-size]
+
+          md:block
+        "
+      >
+        <h2
+          ref={titleRef}
+          aria-label="My creative design practice today"
           className="
-            hidden
-            overflow-hidden
-            font-medium
-
-            md:col-start-1
-            md:col-span-2
-            md:block
+            flex
+            w-max
+            max-w-none
+            flex-col
+            font-sans
+            font-black
+            uppercase
+            whitespace-nowrap
+            text-[6.8cqw]
+            leading-[0.85]
+            tracking-[-0.015em]
           "
         >
-          <span ref={servicesRef} className="block">
-            Services
-          </span>
-        </span>
+          {TITLE_LINES.map((line) => (
+            <span
+              key={line}
+              aria-hidden="true"
+              className="
+                block
+                w-max
+                overflow-hidden
+                whitespace-nowrap
+                -my-[0.08em]
+                py-[0.08em]
+              "
+            >
+              <span data-title-line className="block">
+                {line}
+              </span>
+            </span>
+          ))}
+        </h2>
 
-        {/* NUMBER */}
+        {/* SCROLL */}
 
         <span
           className="
-            col-start-1
-            col-span-6
+            absolute
+            right-0
+            bottom-1/2
             overflow-hidden
             whitespace-nowrap
-            font-black
+            font-medium
+            text-[15px]
+            leading-[1.15]
+            tracking-normal
 
-            md:col-start-4
-            md:col-span-1
-            md:font-medium
+            lg:text-[16px]
           "
         >
-          <span ref={numberRef} className="block">
-            (01–05)
+          <span ref={scrollRef} className="block">
+            Scroll
           </span>
         </span>
       </div>
