@@ -103,11 +103,12 @@ export default function ServicesShowcase() {
               gap-x-3
               gap-y-3
 
-             md:grid-cols-12
-md:items-start
-md:min-h-[7.5vw]
+              md:grid-cols-12
+              md:items-start
+              md:min-h-[7.5vw]
 
-              lg:gap-x-5
+              lg:grid-cols-[17%_47%_minmax(0,1fr)]
+              lg:gap-x-0
             "
           >
             {/* NUMBER */}
@@ -116,16 +117,19 @@ md:min-h-[7.5vw]
               className="
                 col-start-1
                 col-span-1
-                font-black
+                font-medium
                 text-[28px]
                 leading-none
                 tracking-[-0.025em]
 
                 md:col-span-2
                 md:text-[clamp(26px,3.2vw,60px)]
+
+                lg:col-start-1
+                lg:col-span-1
               "
             >
-              {index + 1}.
+              {index + 1}
             </span>
 
             {/* SERVICE TITLE */}
@@ -134,7 +138,7 @@ md:min-h-[7.5vw]
               className="
                 col-start-2
                 col-span-5
-                font-medium
+                font-black
                 text-[28px]
                 leading-none
                 tracking-[-0.025em]
@@ -142,6 +146,9 @@ md:min-h-[7.5vw]
                 md:col-start-3
                 md:col-span-6
                 md:text-[clamp(26px,3.2vw,60px)]
+
+                lg:col-start-2
+                lg:col-span-1
               "
             >
               {SERVICE_TITLES[index]}
@@ -163,6 +170,10 @@ md:min-h-[7.5vw]
                 md:col-span-4
                 md:max-w-[90%]
                 md:text-[clamp(15px,1.45vw,26px)]
+
+                lg:col-start-3
+                lg:col-span-1
+                lg:max-w-[83.333%]
               "
             >
               {section.description}
