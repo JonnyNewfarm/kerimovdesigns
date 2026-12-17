@@ -11,7 +11,7 @@ gsap.registerPlugin(SplitText, CustomEase);
 
 CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
-const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE TODAY"];
+const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
 
 const APPROACH =
   "Curiosity, experimentation and attention to detail guide my work, allowing each project to develop its own visual language.";
@@ -20,6 +20,7 @@ export default function ServicesIntro() {
   const contentRef = useRef<HTMLElement>(null);
   const titleWrapperRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
 
@@ -28,8 +29,9 @@ export default function ServicesIntro() {
   useLayoutEffect(() => {
     const wrapper = titleWrapperRef.current;
     const title = titleRef.current;
+    const measure = titleMeasureRef.current;
 
-    if (!wrapper || !title) return;
+    if (!wrapper || !title || !measure) return;
 
     let active = true;
 
@@ -37,18 +39,20 @@ export default function ServicesIntro() {
       if (!active || wrapper.clientWidth === 0) return;
 
       const availableWidth = wrapper.clientWidth;
-      const currentWidth = title.getBoundingClientRect().width;
 
-      const currentSize = parseFloat(window.getComputedStyle(title).fontSize);
+      const referenceWidth = measure.getBoundingClientRect().width;
 
-      if (!currentWidth || !currentSize) return;
+      const referenceSize = parseFloat(
+        window.getComputedStyle(measure).fontSize,
+      );
+
+      if (!referenceWidth || !referenceSize) return;
 
       const nextSize =
-        Math.floor(currentSize * (availableWidth / currentWidth) * 100) / 100;
+        Math.floor(referenceSize * (availableWidth / referenceWidth) * 100) /
+        100;
 
-      if (Math.abs(currentSize - nextSize) > 0.05) {
-        title.style.fontSize = `${nextSize}px`;
-      }
+      title.style.fontSize = `${nextSize}px`;
     };
 
     fitTitle();
@@ -56,6 +60,7 @@ export default function ServicesIntro() {
     const observer = new ResizeObserver(fitTitle);
 
     observer.observe(wrapper);
+    observer.observe(measure);
 
     document.fonts.ready.then(fitTitle);
 
@@ -367,7 +372,7 @@ export default function ServicesIntro() {
         "
       >
         <span ref={numberRef} className="block">
-          (01–05)
+          (01–06)
         </span>
       </div>
 
@@ -384,9 +389,36 @@ export default function ServicesIntro() {
           md:block
         "
       >
+        {/* INVISIBLE FONT SIZE REFERENCE */}
+
+        <span
+          ref={titleMeasureRef}
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            invisible
+            absolute
+            left-0
+            top-0
+            block
+            w-max
+            font-sans
+            font-black
+            uppercase
+            whitespace-nowrap
+            text-[6.8cqw]
+            leading-[0.85]
+            tracking-[-0.015em]
+          "
+        >
+          DESIGN PRACTICE TODAY
+        </span>
+
+        {/* VISIBLE TITLE */}
+
         <h2
           ref={titleRef}
-          aria-label="My creative design practice today"
+          aria-label="My creative design practice"
           className="
             flex
             w-max
@@ -427,7 +459,7 @@ export default function ServicesIntro() {
           className="
             absolute
             right-0
-            bottom-1/2
+            bottom-[0.35vw]
             overflow-hidden
             whitespace-nowrap
             font-medium
