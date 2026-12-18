@@ -129,7 +129,7 @@ export default function ServicesShowcase() {
                 lg:col-span-1
               "
             >
-              {index + 1}
+              {index + 1}.
             </span>
 
             {/* SERVICE TITLE */}
