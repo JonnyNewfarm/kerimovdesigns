@@ -165,7 +165,7 @@ export default function ServicesFooter() {
           "
         >
           <Link href="/" className={linkClass}>
-            Home
+            Index
           </Link>
 
           <Link href="/services" className={linkClass}>
