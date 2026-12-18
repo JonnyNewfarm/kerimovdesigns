@@ -430,7 +430,7 @@ export default function ServicesIntro() {
             whitespace-nowrap
             text-[6.8cqw]
             leading-[0.85]
-            tracking-[-0.015em]
+            tracking-[-0.0em]
           "
         >
           {TITLE_LINES.map((line) => (
