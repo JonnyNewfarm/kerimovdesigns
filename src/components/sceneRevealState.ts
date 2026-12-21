@@ -14,7 +14,11 @@ export function setSceneRevealReady(value: boolean) {
 }
 
 export function setSceneRevealLeaving(value: boolean) {
+  if (leaving === value) return;
+
   leaving = value;
+
+  listeners.forEach((listener) => listener());
 }
 
 export function getSceneRevealLeaving() {
@@ -33,6 +37,14 @@ export function useSceneRevealReady() {
   return useSyncExternalStore(
     subscribe,
     () => ready,
+    () => false,
+  );
+}
+
+export function useSceneRevealLeaving() {
+  return useSyncExternalStore(
+    subscribe,
+    () => leaving,
     () => false,
   );
 }

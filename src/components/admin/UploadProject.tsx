@@ -5,6 +5,21 @@ import { createProject } from "@/app/actions";
 import UploadImage from "@/components/admin/UploadImage";
 import { AnimatePresence, motion } from "framer-motion";
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 export default function UploadProject() {
   const [isPending, startTransition] = useTransition();
 
@@ -21,7 +36,6 @@ export default function UploadProject() {
   const [srcVideo, setSrcVideo] = useState("");
 
   const [showModal, setShowModal] = useState(false);
-
   const [message, setMessage] = useState("");
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -31,12 +45,12 @@ export default function UploadProject() {
     const formData = new FormData(form);
 
     const title = String(formData.get("title") ?? "").trim();
-
     const description = String(formData.get("description") ?? "").trim();
-
     const hoverText = String(formData.get("hoverText") ?? "").trim();
-
     const type = String(formData.get("type") ?? "").trim();
+
+    const monthValue = String(formData.get("month") ?? "");
+    const month = monthValue ? Number(monthValue) : null;
 
     const tools = String(formData.get("tools") ?? "").trim();
 
@@ -51,13 +65,11 @@ export default function UploadProject() {
 
     if (!imageUrl) {
       setMessage("Please upload a wide image first.");
-
       return;
     }
 
     if (!tags.length) {
       setMessage("Please add at least one project tag.");
-
       return;
     }
 
@@ -79,13 +91,13 @@ export default function UploadProject() {
         src9: imageUrl9,
         srcVideo,
         type,
+        month,
         tools,
         tags,
       });
 
       if (!result.success) {
         setMessage(result.error ?? "Could not create project.");
-
         return;
       }
 
@@ -157,6 +169,23 @@ export default function UploadProject() {
           required
         />
 
+        <select
+          className="w-full border border-stone-600 bg-transparent px-3 py-2 text-white outline-none transition-colors focus:border-white"
+          name="month"
+          aria-label="Project month"
+          defaultValue=""
+        >
+          <option value="" className="bg-stone-900">
+            Month (optional)
+          </option>
+
+          {MONTHS.map((month, index) => (
+            <option key={month} value={index + 1} className="bg-stone-900">
+              {month}
+            </option>
+          ))}
+        </select>
+
         <input
           className="w-full border border-stone-600 bg-transparent px-3 py-2 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white"
           name="tools"
@@ -185,23 +214,14 @@ export default function UploadProject() {
 
         <div className="grid w-full grid-cols-2 gap-3 text-[10px] uppercase tracking-[0.18em] text-white/50">
           <MediaStatus label="Main image" uploaded={Boolean(imageUrl)} />
-
           <MediaStatus label="Image 2" uploaded={Boolean(imageUrl2)} />
-
           <MediaStatus label="Image 3" uploaded={Boolean(imageUrl3)} />
-
           <MediaStatus label="Image 4" uploaded={Boolean(imageUrl4)} />
-
           <MediaStatus label="Image 5" uploaded={Boolean(imageUrl5)} />
-
           <MediaStatus label="Image 6" uploaded={Boolean(imageUrl6)} />
-
           <MediaStatus label="Image 7" uploaded={Boolean(imageUrl7)} />
-
           <MediaStatus label="Image 8" uploaded={Boolean(imageUrl8)} />
-
           <MediaStatus label="Image 9" uploaded={Boolean(imageUrl9)} />
-
           <MediaStatus label="Video" uploaded={Boolean(srcVideo)} />
         </div>
 
@@ -224,15 +244,9 @@ export default function UploadProject() {
         {showModal ? (
           <motion.div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            exit={{
-              opacity: 0,
-            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) {
                 setShowModal(false);
@@ -243,25 +257,12 @@ export default function UploadProject() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="upload-media-title"
-              style={{
-                scrollbarWidth: "thin",
-              }}
+              style={{ scrollbarWidth: "thin" }}
               className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-y-auto bg-stone-900 p-6"
-              initial={{
-                y: 50,
-                opacity: 0,
-              }}
-              animate={{
-                y: 0,
-                opacity: 1,
-              }}
-              exit={{
-                y: 50,
-                opacity: 0,
-              }}
-              transition={{
-                duration: 0.3,
-              }}
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 50, opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
               <div className="mb-6 flex items-center justify-between">
                 <h2 id="upload-media-title" className="text-xl font-semibold">

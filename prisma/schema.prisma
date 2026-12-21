@@ -24,6 +24,7 @@ model Project {
   srcVideo String? @db.String
 
   type      String?
+  month     Int?
   tools     String?
   hoverText String?
 

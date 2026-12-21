@@ -24,10 +24,11 @@ import { VERTEX_SHADER, FRAGMENT_SHADER } from "./shaders";
 import { smoothstep, titleMetrics } from "./projectMath";
 import { useProjectVideo } from "./useProjectVideo";
 import { updateBackdropMask } from "../scene/updateBackdropMask";
+import type { TimelineDraw } from "./ProjectTimeline";
 
-const IMAGE_HEIGHTS = [0.161, 0.207, 0.15, 0.184, 0.173, 0.219];
 const MOBILE_HEIGHT_SCALE = 0.75;
-const GALLERY_BOTTOM = 0.48;
+const GALLERY_CENTER = 0.55;
+const MOBILE_GALLERY_CENTER = 0.62;
 
 export type ProjectMediaJump = {
   from: number;
@@ -57,6 +58,7 @@ type GalleryProps = Props & {
     y: number;
   } | null>;
   initialProjectIndex?: number;
+  timelineDrawRef?: MutableRefObject<TimelineDraw | null>;
 };
 
 export default function ProjectGallery({
@@ -77,10 +79,13 @@ export default function ProjectGallery({
   listHitTestRef,
   pointerPositionRef,
   initialProjectIndex = -1,
+  timelineDrawRef,
 }: GalleryProps) {
   const { camera, size, gl } = useThree();
 
   const mobile = size.width < 768;
+  const galleryY =
+    (0.5 - (mobile ? MOBILE_GALLERY_CENTER : GALLERY_CENTER)) * size.height;
 
   const projectImages = useMemo(
     () =>
@@ -209,10 +214,14 @@ export default function ProjectGallery({
 
       const ratio = (image?.width || 16) / (image?.height || 9);
 
+      const heightFactor = THREE.MathUtils.clamp(
+        0.39 / Math.sqrt(ratio),
+        0.28,
+        0.47,
+      );
+
       const height =
-        size.height *
-        IMAGE_HEIGHTS[index % IMAGE_HEIGHTS.length] *
-        (mobile ? MOBILE_HEIGHT_SCALE : 1);
+        size.height * heightFactor * (mobile ? MOBILE_HEIGHT_SCALE : 1);
 
       const width = height * ratio;
       const x = cursor + width / 2;
@@ -281,8 +290,6 @@ export default function ProjectGallery({
       const worldY =
         (0.5 - (clientY - bounds.top) / bounds.height) * size.height;
 
-      const bottomY = -size.height * GALLERY_BOTTOM;
-
       const offset = THREE.MathUtils.euclideanModulo(
         currentScroll.current,
         totalWidth,
@@ -293,7 +300,7 @@ export default function ProjectGallery({
 
         const x = plane.x + plane.copy * totalWidth - offset;
 
-        const centerY = bottomY + plane.height / 2;
+        const centerY = galleryY;
 
         if (
           Math.abs(worldX - x) <= plane.width * 0.5 &&
@@ -318,6 +325,7 @@ export default function ProjectGallery({
     };
   }, [
     gl,
+    galleryY,
     listHitTestRef,
     planes,
     scrollTarget,
@@ -553,6 +561,10 @@ export default function ProjectGallery({
       totalWidth,
     );
 
+    if (!selected && !profileActive) {
+      timelineDrawRef?.current?.(offset, totalWidth, planes, size.width);
+    }
+
     if (!selected && !profileActive && !mobile) {
       const pointer = pointerPositionRef.current;
 
@@ -687,7 +699,7 @@ export default function ProjectGallery({
 
       const x = plane.x + plane.copy * totalWidth - offset;
 
-      const baseY = -size.height * GALLERY_BOTTOM + plane.height / 2;
+      const baseY = galleryY;
 
       const isFocused =
         focused?.index === plane.index && focused.copy === plane.copy;

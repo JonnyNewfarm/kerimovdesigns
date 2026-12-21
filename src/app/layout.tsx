@@ -27,41 +27,55 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const projects = await getProjects();
 
-  const items: InfiniteProject[] = projects.flatMap((project, index) => {
-    if (typeof project.src !== "string" || !project.src.trim()) {
-      return [];
-    }
+  const items: InfiniteProject[] = projects
+    .flatMap((project, index) => {
+      if (typeof project.src !== "string" || !project.src.trim()) {
+        return [];
+      }
 
-    const images = [
-      project.src2,
-      project.src3,
-      project.src4,
-      project.src5,
-      project.src6,
-      project.src7,
-      project.src8,
-      project.src9,
-    ].filter(
-      (src): src is string =>
-        typeof src === "string" && src.trim().length > 0 && src !== project.src,
-    );
+      const images = [
+        project.src2,
+        project.src3,
+        project.src4,
+        project.src5,
+        project.src6,
+        project.src7,
+        project.src8,
+        project.src9,
+      ].filter(
+        (src): src is string =>
+          typeof src === "string" &&
+          src.trim().length > 0 &&
+          src !== project.src,
+      );
 
-    return [
-      {
-        id: String(project.id ?? index),
-        title: String(project.title ?? "Untitled"),
-        description:
-          typeof project.description === "string" ? project.description : "",
-        type: typeof project.type === "string" ? project.type : "",
-        tools: typeof project.tools === "string" ? project.tools : "",
-        tags: Array.isArray(project.tags) ? project.tags : [],
-        src: project.src,
-        images: [...new Set(images)],
-        srcVideo:
-          typeof project.srcVideo === "string" ? project.srcVideo.trim() : "",
-      },
-    ];
-  });
+      return [
+        {
+          id: String(project.id ?? index),
+          title: String(project.title ?? "Untitled"),
+          description:
+            typeof project.description === "string" ? project.description : "",
+          type: typeof project.type === "string" ? project.type : "",
+          month: project.month ?? null,
+          tools: typeof project.tools === "string" ? project.tools : "",
+          tags: Array.isArray(project.tags) ? project.tags : [],
+          src: project.src,
+          images: [...new Set(images)],
+          srcVideo:
+            typeof project.srcVideo === "string" ? project.srcVideo.trim() : "",
+        },
+      ];
+    })
+    .sort((a, b) => {
+      const yearA = Number(a.type) || Infinity;
+      const yearB = Number(b.type) || Infinity;
+
+      if (yearA !== yearB) {
+        return yearA < yearB ? -1 : 1;
+      }
+
+      return (a.month ?? 13) - (b.month ?? 13);
+    });
 
   return (
     <html lang="en" className={geist.variable}>

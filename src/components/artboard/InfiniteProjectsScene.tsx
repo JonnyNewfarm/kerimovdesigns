@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -34,8 +35,13 @@ import type { ActivePlane, Props } from "./infinite-projects/types";
 
 import SceneImageReveal from "./scene/SceneImageReveal";
 import ProjectIntro from "./infinite-projects/ProjectIntro";
-import { setSceneRevealReady } from "../sceneRevealState";
-
+import ProjectTimeline, {
+  type TimelineDraw,
+} from "./infinite-projects/ProjectTimeline";
+import {
+  setSceneRevealReady,
+  useSceneRevealLeaving,
+} from "../sceneRevealState";
 export type { InfiniteProject } from "./infinite-projects/types";
 
 const CAMERA_OPTIONS = {
@@ -67,8 +73,15 @@ function getProjectIdFromPath(pathname: string) {
   }
 }
 
-export default function InfiniteProjectsScene({ projects }: Props) {
+export default function InfiniteProjectsScene({
+  projects: originalProjects,
+}: Props) {
+  const projects = useMemo(
+    () => [...originalProjects].sort((a, b) => Number(a.type) - Number(b.type)),
+    [originalProjects],
+  );
   const pathname = usePathname();
+  const sceneLeaving = useSceneRevealLeaving();
 
   const isPortfolioRoute = pathname === "/" || pathname.startsWith("/project/");
 
@@ -121,6 +134,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
   const [projectNavIndex, setProjectNavIndex] = useState(0);
 
   const projectMediaJump = useRef<ProjectMediaJump | null>(null);
+  const timelineDrawRef = useRef<TimelineDraw | null>(null);
 
   const projectMediaTweenRef = useRef<gsap.core.Tween | null>(null);
 
@@ -530,6 +544,17 @@ export default function InfiniteProjectsScene({ projects }: Props) {
         }
       />
 
+      <ProjectTimeline
+        projects={projects}
+        drawRef={timelineDrawRef}
+        visible={
+          isPortfolioRoute &&
+          canvasVisible &&
+          imageRevealStarted &&
+          !sceneLeaving
+        }
+      />
+
       {/* THREE.JS PROJECTS */}
 
       <Canvas
@@ -561,6 +586,7 @@ export default function InfiniteProjectsScene({ projects }: Props) {
             listHitTestRef={listHitTestRef}
             pointerPositionRef={lastMousePosition}
             initialProjectIndex={initialProjectIndex}
+            timelineDrawRef={timelineDrawRef}
           />
 
           <SceneReadySignal onReady={handleThreeReady} />

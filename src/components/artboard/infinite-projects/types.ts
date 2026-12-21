@@ -1,4 +1,3 @@
-
 import type * as THREE from "three";
 
 export type InfiniteProject = {
@@ -7,6 +6,7 @@ export type InfiniteProject = {
   description?: string;
   tools?: string;
   type?: string;
+  month?: number | null;
   tags: string[];
   src: string;
   images?: string[];

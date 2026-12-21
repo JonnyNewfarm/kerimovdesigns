@@ -4,12 +4,28 @@ import { useEffect, useState } from "react";
 import { getProjectById, getProjects, updateProject } from "@/app/actions";
 import UploadImage from "@/components/admin/UploadImage";
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 type Project = {
   id: string;
   title?: string | null;
   description?: string | null;
   hoverText?: string | null;
   type?: string | null;
+  month?: number | null;
   tools?: string | null;
   tags?: string[];
   src?: string | null;
@@ -29,6 +45,7 @@ type ProjectFormData = {
   description: string;
   hoverText: string;
   type: string;
+  month: string;
   tools: string;
   tags: string;
   src: string;
@@ -48,6 +65,7 @@ const emptyFormData: ProjectFormData = {
   description: "",
   hoverText: "",
   type: "",
+  month: "",
   tools: "",
   tags: "",
   src: "",
@@ -68,6 +86,7 @@ function normalizeProjectData(project: Project): ProjectFormData {
     description: project.description || "",
     hoverText: project.hoverText || "",
     type: project.type || "",
+    month: project.month != null ? String(project.month) : "",
     tools: project.tools || "",
     tags: project.tags?.join(", ") || "",
     src: project.src || "",
@@ -124,15 +143,11 @@ export default function UpdateProject() {
 
         const project = await getProjectById(selectedProjectId);
 
-        if (cancelled) {
-          return;
-        }
+        if (cancelled) return;
 
         if (!project) {
           alert("Could not find selected project");
-
           setFormData(emptyFormData);
-
           return;
         }
 
@@ -141,7 +156,6 @@ export default function UpdateProject() {
         console.error("Failed to fetch full project:", error);
 
         alert("Could not fetch full project data");
-
         setFormData(emptyFormData);
       } finally {
         if (!cancelled) {
@@ -158,7 +172,9 @@ export default function UpdateProject() {
   }, [selectedProjectId]);
 
   const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     const { name, value } = event.target;
 
@@ -187,7 +203,6 @@ export default function UpdateProject() {
 
     if (!selectedProjectId) {
       alert("Please select a project first");
-
       return;
     }
 
@@ -202,7 +217,6 @@ export default function UpdateProject() {
 
     if (!tags.length) {
       alert("Please add at least one project tag");
-
       return;
     }
 
@@ -214,6 +228,7 @@ export default function UpdateProject() {
         description: formData.description,
         hoverText: formData.hoverText,
         type: formData.type,
+        month: formData.month ? Number(formData.month) : null,
         tools: formData.tools,
         tags,
         src: formData.src,
@@ -230,7 +245,6 @@ export default function UpdateProject() {
 
       if (!result.success) {
         alert(result.error || "Could not update project");
-
         return;
       }
 
@@ -243,6 +257,7 @@ export default function UpdateProject() {
                 description: formData.description,
                 hoverText: formData.hoverText,
                 type: formData.type,
+                month: formData.month ? Number(formData.month) : null,
                 tools: formData.tools,
                 tags,
                 src: formData.src,
@@ -279,46 +294,16 @@ export default function UpdateProject() {
     label: string;
     name: keyof ProjectFormData;
   }[] = [
-    {
-      label: "Wide Image",
-      name: "src",
-    },
-    {
-      label: "Optional Image 2",
-      name: "src2",
-    },
-    {
-      label: "Image 3",
-      name: "src3",
-    },
-    {
-      label: "Image 4",
-      name: "src4",
-    },
-    {
-      label: "Image 5",
-      name: "src5",
-    },
-    {
-      label: "Image 6",
-      name: "src6",
-    },
-    {
-      label: "Image 7",
-      name: "src7",
-    },
-    {
-      label: "Image 8",
-      name: "src8",
-    },
-    {
-      label: "Image 9",
-      name: "src9",
-    },
-    {
-      label: "Video",
-      name: "srcVideo",
-    },
+    { label: "Wide Image", name: "src" },
+    { label: "Optional Image 2", name: "src2" },
+    { label: "Image 3", name: "src3" },
+    { label: "Image 4", name: "src4" },
+    { label: "Image 5", name: "src5" },
+    { label: "Image 6", name: "src6" },
+    { label: "Image 7", name: "src7" },
+    { label: "Image 8", name: "src8" },
+    { label: "Image 9", name: "src9" },
+    { label: "Video", name: "srcVideo" },
   ];
 
   return (
@@ -402,6 +387,24 @@ export default function UpdateProject() {
               onChange={handleChange}
               required
             />
+
+            <select
+              className="w-full border bg-transparent px-3 py-2 text-white outline-none"
+              name="month"
+              aria-label="Project month"
+              value={formData.month}
+              onChange={handleChange}
+            >
+              <option value="" className="bg-stone-900">
+                Month (optional)
+              </option>
+
+              {MONTHS.map((month, index) => (
+                <option key={month} value={index + 1} className="bg-stone-900">
+                  {month}
+                </option>
+              ))}
+            </select>
 
             <input
               className="w-full border bg-transparent px-3 py-2 text-white outline-none"

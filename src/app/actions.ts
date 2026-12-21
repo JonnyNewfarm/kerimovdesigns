@@ -22,6 +22,7 @@ type ProjectData = {
   src9?: string;
   srcVideo?: string;
   type?: string;
+  month?: number | null;
   tools?: string;
   tags: string[];
 };
@@ -41,6 +42,7 @@ type UpdateProjectData = {
   src9?: string;
   srcVideo?: string;
   type?: string;
+  month?: number | null;
   tools?: string;
   tags?: string[];
 };
@@ -61,30 +63,14 @@ const projectListSelect = {
   src9: true,
   srcVideo: true,
   type: true,
+  month: true,
   tools: true,
   tags: true,
   createdAt: true,
 };
 
 const projectDetailSelect = {
-  id: true,
-  title: true,
-  description: true,
-  hoverText: true,
-  src: true,
-  src2: true,
-  src3: true,
-  src4: true,
-  src5: true,
-  src6: true,
-  src7: true,
-  src8: true,
-  src9: true,
-  srcVideo: true,
-  type: true,
-  tools: true,
-  tags: true,
-  createdAt: true,
+  ...projectListSelect,
   updatedAt: true,
 };
 
@@ -108,7 +94,6 @@ type UpdateLandingpageProjectData = {
 
 function revalidateLandingpageProjects() {
   revalidateTag("landingpage-projects");
-
   revalidatePath("/");
   revalidatePath("/admin");
 }
@@ -147,10 +132,7 @@ export async function createLandingpageProject(
       project,
     };
   } catch (error) {
-    console.error(
-      "Error creating landingpage project:",
-      error,
-    );
+    console.error("Error creating landingpage project:", error);
 
     return {
       success: false,
@@ -171,38 +153,35 @@ export async function updateLandingpageProject(
       throw new Error("Project ID is required");
     }
 
-    const updatedProject =
-      await prisma.landingpageProjects.update({
-        where: {
-          id,
-        },
+    const updatedProject = await prisma.landingpageProjects.update({
+      where: { id },
 
-        data: {
-          ...(data.title !== undefined && {
-            title: data.title.trim(),
-          }),
+      data: {
+        ...(data.title !== undefined && {
+          title: data.title.trim(),
+        }),
 
-          ...(data.backgroundHex !== undefined && {
-            backgroundHex: data.backgroundHex.trim(),
-          }),
+        ...(data.backgroundHex !== undefined && {
+          backgroundHex: data.backgroundHex.trim(),
+        }),
 
-          ...(data.projectTitle !== undefined && {
-            projectTitle: data.projectTitle.trim(),
-          }),
+        ...(data.projectTitle !== undefined && {
+          projectTitle: data.projectTitle.trim(),
+        }),
 
-          ...(data.description !== undefined && {
-            description: data.description.trim(),
-          }),
+        ...(data.description !== undefined && {
+          description: data.description.trim(),
+        }),
 
-          ...(data.src !== undefined && {
-            src: data.src,
-          }),
+        ...(data.src !== undefined && {
+          src: data.src,
+        }),
 
-          ...(data.src2 !== undefined && {
-            src2: data.src2,
-          }),
-        },
-      });
+        ...(data.src2 !== undefined && {
+          src2: data.src2,
+        }),
+      },
+    });
 
     revalidateLandingpageProjects();
 
@@ -211,10 +190,7 @@ export async function updateLandingpageProject(
       updatedProject,
     };
   } catch (error) {
-    console.error(
-      "Error updating landingpage project:",
-      error,
-    );
+    console.error("Error updating landingpage project:", error);
 
     return {
       success: false,
@@ -226,20 +202,15 @@ export async function updateLandingpageProject(
   }
 }
 
-export async function deleteLandingpageProject(
-  id: string,
-) {
+export async function deleteLandingpageProject(id: string) {
   try {
     if (!id) {
       throw new Error("Project ID is required");
     }
 
-    const deleted =
-      await prisma.landingpageProjects.delete({
-        where: {
-          id,
-        },
-      });
+    const deleted = await prisma.landingpageProjects.delete({
+      where: { id },
+    });
 
     revalidateLandingpageProjects();
 
@@ -248,10 +219,7 @@ export async function deleteLandingpageProject(
       deleted,
     };
   } catch (error) {
-    console.error(
-      "Error deleting landingpage project:",
-      error,
-    );
+    console.error("Error deleting landingpage project:", error);
 
     return {
       success: false,
@@ -287,17 +255,11 @@ export async function getLandingpageProjects() {
   try {
     return await getCachedLandingpageProjects();
   } catch (error) {
-    console.error(
-      "Error fetching landingpage projects:",
-      error,
-    );
+    console.error("Error fetching landingpage projects:", error);
 
-    throw new Error(
-      "Failed to fetch landingpage projects",
-    );
+    throw new Error("Failed to fetch landingpage projects");
   }
 }
-
 
 const normalizeTag = (tag?: string) => {
   if (!tag) {
@@ -347,6 +309,16 @@ function revalidateProjects() {
   revalidatePath("/admin");
 }
 
+function normalizeMonth(month?: number | null): number | null {
+  if (month == null) return null;
+
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new Error("Month must be a number from 1 to 12.");
+  }
+
+  return month;
+}
+
 export async function createProject(data: ProjectData) {
   try {
     if (!data.title || typeof data.title !== "string") {
@@ -379,6 +351,7 @@ export async function createProject(data: ProjectData) {
         src9: data.src9 || "",
         srcVideo: data.srcVideo || "",
         type: data.type?.trim() || "",
+        month: normalizeMonth(data.month),
         tools: data.tools?.trim() || "",
         tags,
       },
@@ -426,9 +399,7 @@ export async function updateProject(
     }
 
     const updatedProject = await prisma.project.update({
-      where: {
-        id,
-      },
+      where: { id },
 
       data: {
         ...(data.title !== undefined && {
@@ -487,6 +458,10 @@ export async function updateProject(
           type: data.type.trim(),
         }),
 
+        ...(data.month !== undefined && {
+          month: normalizeMonth(data.month),
+        }),
+
         ...(data.tools !== undefined && {
           tools: data.tools.trim(),
         }),
@@ -521,17 +496,13 @@ const getCachedLandingProjects = unstable_cache(
   async () => {
     return prisma.project.findMany({
       take: 5,
-
       orderBy: {
         createdAt: "desc",
       },
-
       select: projectListSelect,
     });
   },
-
-  ["landing-projects"],
-
+  ["landing-projects", "month-v1"],
   {
     tags: ["projects"],
   },
@@ -553,17 +524,13 @@ const getCachedProjects = unstable_cache(
 
     return prisma.project.findMany({
       where,
-
       orderBy: {
         createdAt: "desc",
       },
-
       select: projectListSelect,
     });
   },
-
-  ["projects-all"],
-
+  ["projects-all", "month-v1"],
   {
     revalidate: 60,
     tags: ["projects"],
@@ -587,17 +554,13 @@ const getCachedProjectsMobile = unstable_cache(
     return prisma.project.findMany({
       where,
       take: 3,
-
       orderBy: {
         createdAt: "desc",
       },
-
       select: projectListSelect,
     });
   },
-
-  ["projects-mobile"],
-
+  ["projects-mobile", "month-v1"],
   {
     revalidate: 60,
     tags: ["projects"],
@@ -610,23 +573,18 @@ export async function getProjectsMobile(tag?: string) {
   } catch (error) {
     console.error("Error fetching mobile projects:", error);
 
-    throw new Error("Failed to fetch projects");
+    throw new Error("Failed to fetch mobile projects");
   }
 }
 
 const getCachedProjectById = unstable_cache(
   async (id: string) => {
     return prisma.project.findUnique({
-      where: {
-        id,
-      },
-
+      where: { id },
       select: projectDetailSelect,
     });
   },
-
-  ["project-by-id"],
-
+  ["project-by-id", "month-v1"],
   {
     revalidate: 60,
     tags: ["projects"],
@@ -654,9 +612,7 @@ export async function deleteProjectById(id: string) {
     }
 
     const deleted = await prisma.project.delete({
-      where: {
-        id,
-      },
+      where: { id },
     });
 
     revalidateProjects();
@@ -682,25 +638,18 @@ const getCachedLatestProject = unstable_cache(
 
     return prisma.project.findFirst({
       where,
-
       orderBy: {
         createdAt: "desc",
       },
-
       select: projectListSelect,
     });
   },
-
-  ["latest-project"],
-
+  ["latest-project", "month-v1"],
   {
     revalidate: 60,
     tags: ["projects"],
   },
 );
-
-  
-
 
 export async function getLatestProject(tag?: string) {
   try {
@@ -713,16 +662,10 @@ export async function getLatestProject(tag?: string) {
 }
 
 const getCachedProjectsPagination = unstable_cache(
-  async (
-    page: number,
-    limit: number,
-    tag?: string,
-  ) => {
+  async (page: number, limit: number, tag?: string) => {
     const safePage = Math.max(page, 1);
     const safeLimit = Math.max(limit, 1);
-
     const skip = (safePage - 1) * safeLimit;
-
     const where = createTagFilter(tag);
 
     const [projects, total] = await Promise.all([
@@ -730,11 +673,9 @@ const getCachedProjectsPagination = unstable_cache(
         where,
         skip,
         take: safeLimit,
-
         orderBy: {
           createdAt: "desc",
         },
-
         select: projectListSelect,
       }),
 
@@ -748,9 +689,7 @@ const getCachedProjectsPagination = unstable_cache(
       total,
     };
   },
-
-  ["projects-pagination"],
-
+  ["projects-pagination", "month-v1"],
   {
     revalidate: 60,
     tags: ["projects"],
@@ -763,16 +702,9 @@ export async function getProjectsPagination(
   tag?: string,
 ) {
   try {
-    return await getCachedProjectsPagination(
-      page,
-      limit,
-      tag,
-    );
+    return await getCachedProjectsPagination(page, limit, tag);
   } catch (error) {
-    console.error(
-      "Error fetching paginated projects:",
-      error,
-    );
+    console.error("Error fetching paginated projects:", error);
 
     throw new Error("Failed to fetch projects");
   }
