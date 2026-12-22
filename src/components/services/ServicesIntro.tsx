@@ -103,16 +103,29 @@ export default function ServicesIntro() {
 
         const bottomElements = isDesktop ? [scroll] : [number];
 
-        // DESKTOP TITLE — LINE REVEAL IN
+        // INITIAL POSITIONS
+
+        gsap.set([...titleLines, ...bottomElements], {
+          yPercent: 110,
+          force3D: true,
+        });
+
+        const enterTimeline = gsap.timeline();
+
+        // DESKTOP TITLE — REVEAL IN
 
         if (titleLines.length) {
-          gsap.from(titleLines, {
-            yPercent: 110,
-            duration: 1.25,
-            stagger: 0.12,
-            ease: "services-unmask",
-            force3D: true,
-          });
+          enterTimeline.to(
+            titleLines,
+            {
+              yPercent: 0,
+              duration: 1.25,
+              stagger: 0.12,
+              ease: "services-unmask",
+              force3D: true,
+            },
+            0,
+          );
         }
 
         // MOBILE TEXT REVEAL
@@ -129,16 +142,15 @@ export default function ServicesIntro() {
             autoSplit: true,
 
             onSplit(self) {
-              if (leaving) {
-                gsap.set(self.lines, {
-                  yPercent: 110,
-                });
-
-                return;
-              }
-
-              return gsap.from(self.lines, {
+              gsap.set(self.lines, {
                 yPercent: 110,
+                force3D: true,
+              });
+
+              if (leaving) return;
+
+              return gsap.to(self.lines, {
+                yPercent: 0,
                 duration: 1.25,
                 stagger: 0.1,
                 ease: "services-unmask",
@@ -150,12 +162,16 @@ export default function ServicesIntro() {
 
         // SCROLL / NUMBER — REVEAL IN
 
-        gsap.from(bottomElements, {
-          yPercent: 110,
-          duration: 1.25,
-          ease: "services-unmask",
-          force3D: true,
-        });
+        enterTimeline.to(
+          bottomElements,
+          {
+            yPercent: 0,
+            duration: 1.25,
+            ease: "services-unmask",
+            force3D: true,
+          },
+          0,
+        );
 
         // REVERSE REVEAL
 
@@ -164,11 +180,13 @@ export default function ServicesIntro() {
 
           leaving = true;
 
+          // Stop entrance without resetting current transforms.
+
+          enterTimeline.kill();
+
           const lines = splits.flatMap((split) => split.lines);
 
-          gsap.killTweensOf(titleLines);
           gsap.killTweensOf(lines);
-          gsap.killTweensOf(bottomElements);
 
           exitTimeline = gsap.timeline();
 
@@ -229,6 +247,7 @@ export default function ServicesIntro() {
         return () => {
           window.removeEventListener("services:leave", handleLeave);
 
+          enterTimeline.kill();
           exitTimeline?.kill();
 
           splits.forEach((split) => split.revert());
@@ -465,7 +484,6 @@ export default function ServicesIntro() {
             font-medium
             text-[15px]
             leading-[1.15]
-            tracking-normal
 
             lg:text-[16px]
           "
