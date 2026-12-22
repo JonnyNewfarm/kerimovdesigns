@@ -665,8 +665,7 @@ export default function ProjectGallery({
     const t = smoothstep(rawProgress);
     const isClosing = closingRef.current;
 
-    const bendStrength = -0.65;
-
+    const bendStrength = -0.4;
     const openingBendFade = isClosing
       ? 1
       : 1 - smoothstep((0.35 - rawProgress) / 0.35);

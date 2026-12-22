@@ -8,8 +8,8 @@ const BOTTOM_GAP = 24;
 const TICK_SPACING = 13;
 
 const TICK_BASELINE = 42;
-const TICK_HEIGHT = 10;
-const ACTIVE_HEIGHT = 40;
+const TICK_HEIGHT = 12; // Før 10
+const ACTIVE_HEIGHT = 40; // Behold
 const FOCUS_RADIUS = 1.55;
 
 export type TimelineDraw = (
@@ -109,7 +109,7 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
         const height = TICK_HEIGHT + (ACTIVE_HEIGHT - TICK_HEIGHT) * emphasis;
 
-        const opacity = 0.28 + 0.68 * emphasis;
+        const opacity = 0.36 + 0.68 * emphasis;
 
         ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
 
@@ -119,7 +119,7 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
         ctx.stroke();
       }
 
-      ctx.font = "11px Arial, sans-serif";
+      ctx.font = "16px Arial,  sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
@@ -153,8 +153,7 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
         ctx.beginPath();
 
-        ctx.moveTo(x, TICK_BASELINE - (isNewYear ? 19 : 14));
-
+        ctx.moveTo(x, TICK_BASELINE - (isNewYear ? 23 : 16));
         ctx.lineTo(x, TICK_BASELINE);
         ctx.stroke();
 
