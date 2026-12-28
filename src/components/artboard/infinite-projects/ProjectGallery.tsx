@@ -313,6 +313,11 @@ export default function ProjectGallery({
           return {
             index: plane.index,
             copy: plane.copy,
+            distanceFromCenter: THREE.MathUtils.clamp(
+              Math.abs(x) / (size.width * 0.5),
+              0,
+              1.25,
+            ),
           };
         }
       }

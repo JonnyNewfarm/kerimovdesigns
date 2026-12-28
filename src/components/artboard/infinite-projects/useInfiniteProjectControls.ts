@@ -95,8 +95,8 @@ const openProject = useCallback((
       if (closingRef.current || selectedRef.current !== plane) return;
       transitionRef.current = gsap.to(progress.current, {
         value: 1,
-        duration: OPEN_DURATION,
-        ease: "none",
+duration:
+  OPEN_DURATION + (plane.distanceFromCenter ?? 0) * 0.13,        ease: "none",
         overwrite: true,
         onComplete: () => {
           if (closingRef.current || selectedRef.current !== plane) return;

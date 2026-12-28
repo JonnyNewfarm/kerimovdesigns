@@ -28,6 +28,7 @@ export type PlaneLayout = {
 export type ActivePlane = {
   index: number;
   copy: number;
+  distanceFromCenter?: number;
 };
 
 export type ProjectMedia =
