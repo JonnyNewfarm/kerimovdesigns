@@ -371,7 +371,7 @@ export default function InfiniteProjectsScene({
   }, [isPortfolioRoute, selected, mediaCount, imageProgress]);
 
   const selectProjectMedia = useCallback(
-    (index: number) => {
+    (index: number, keyboard = false) => {
       if (
         !selected ||
         closing ||
@@ -395,7 +395,7 @@ export default function InfiniteProjectsScene({
       if (Math.abs(index - from) === 1) {
         projectMediaTweenRef.current = gsap.to(imageProgress.current, {
           value: index,
-          duration: 0.97,
+          duration: keyboard ? 0.65 : 0.97,
           ease: "power3.inOut",
           overwrite: true,
         });
@@ -413,7 +413,7 @@ export default function InfiniteProjectsScene({
 
       projectMediaTweenRef.current = gsap.to(jump, {
         progress: 1,
-        duration: 1.08,
+        duration: keyboard ? 0.75 : 1.08,
         ease: "power3.inOut",
         overwrite: true,
 

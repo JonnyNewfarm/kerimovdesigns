@@ -81,30 +81,31 @@ export default function ServicesFooter() {
     <footer className="w-full bg-dark text-color">
       <div
         className="
-          mx-auto
-          grid
-          w-full
-          grid-cols-2
-          items-start
-          gap-x-3
-          px-4
-          pt-16
-          pb-5
-          font-medium
-          text-[clamp(19px,5.6vw,24px)]
-          leading-[1.2]
-          tracking-[-0.025em]
+  mx-auto
+  grid
+  w-full
+  grid-cols-2
+  items-start
+  gap-x-3
+  px-4
+  pt-16
+  pb-5
+  font-medium
+  text-[clamp(19px,5.6vw,24px)]
+  leading-[1.2]
+  tracking-[-0.025em]
 
-          lg:grid-cols-5
-          lg:items-end
-          lg:gap-8
-          lg:px-[1.8%]
-          lg:pb-5
-          lg:pt-12
-          lg:text-[22px]
-          lg:font-medium
-          lg:leading-[1.2]
-        "
+  lg:flex
+  lg:justify-between
+  lg:items-end
+  lg:gap-4
+  lg:px-[1.8%]
+  lg:pb-5
+  lg:pt-12
+  lg:text-[22px]
+  lg:font-medium
+  lg:leading-[1.2]
+"
       >
         {/* SOCIALS */}
 

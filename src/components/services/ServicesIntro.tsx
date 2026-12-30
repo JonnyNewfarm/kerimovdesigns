@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
@@ -13,6 +14,18 @@ CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
 
+// Same entrance curve as SceneImageReveal.
+const PORTRAIT_DURATION = 1.15;
+const PORTRAIT_RISE_DISTANCE = 0.38;
+const PORTRAIT_OVERSHOOT = 1.0;
+
+const portraitLanding = (t: number) =>
+  1 +
+  (PORTRAIT_OVERSHOOT + 1) * Math.pow(t - 1, 3) +
+  PORTRAIT_OVERSHOOT * Math.pow(t - 1, 2);
+
+const portraitFade = (t: number) => t * t * (3 - 2 * t);
+
 const APPROACH =
   "Curiosity, experimentation and attention to detail guide my work, allowing each project to develop its own visual language.";
 
@@ -23,6 +36,62 @@ export default function ServicesIntro() {
   const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
+  const portraitWrapperRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+
+  // Align the portrait with the actual LinkedIn link in the navbar.
+  useLayoutEffect(() => {
+    const section = contentRef.current;
+    const portrait = portraitWrapperRef.current;
+
+    if (!section || !portrait) return;
+
+    let active = true;
+
+    const findLinkedIn = () =>
+      Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="linkedin.com"]'),
+      ).find(
+        (link) => !link.closest("footer") && link.getClientRects().length > 0,
+      );
+
+    const alignPortrait = () => {
+      if (!active || !window.matchMedia("(min-width: 768px)").matches) {
+        return;
+      }
+
+      const link = findLinkedIn();
+      if (!link) return;
+
+      const left =
+        link.getBoundingClientRect().left -
+        section.getBoundingClientRect().left;
+
+      portrait.style.left = `${left}px`;
+    };
+
+    alignPortrait();
+
+    const observer = new ResizeObserver(alignPortrait);
+    observer.observe(section);
+
+    const link = findLinkedIn();
+    const navbar = link?.closest("header, nav") ?? link?.parentElement;
+    if (navbar) observer.observe(navbar);
+    if (link) observer.observe(link);
+
+    const frame = window.requestAnimationFrame(alignPortrait);
+    window.addEventListener("resize", alignPortrait);
+    document.fonts.ready.then(alignPortrait);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", alignPortrait);
+      portrait.style.removeProperty("left");
+    };
+  }, []);
 
   // FIT DESKTOP TITLE
 
@@ -78,6 +147,7 @@ export default function ServicesIntro() {
     const title = titleRef.current;
     const scroll = scrollRef.current;
     const number = numberRef.current;
+    const portrait = portraitRef.current;
 
     if (!content || !title || !scroll || !number) return;
 
@@ -102,6 +172,7 @@ export default function ServicesIntro() {
           : [];
 
         const bottomElements = isDesktop ? [scroll] : [number];
+        const desktopPortrait = isDesktop ? portrait : null;
 
         // INITIAL POSITIONS
 
@@ -111,6 +182,36 @@ export default function ServicesIntro() {
         });
 
         const enterTimeline = gsap.timeline();
+
+        // DESKTOP PORTRAIT — SAME FADE-UP AND OVERSHOOT AS THE GALLERY
+        if (desktopPortrait) {
+          gsap.set(desktopPortrait, {
+            y: window.innerHeight * PORTRAIT_RISE_DISTANCE,
+            opacity: 0,
+            force3D: true,
+          });
+
+          enterTimeline.to(
+            desktopPortrait,
+            {
+              y: 0,
+              duration: PORTRAIT_DURATION,
+              ease: portraitLanding,
+              force3D: true,
+            },
+            0,
+          );
+
+          enterTimeline.to(
+            desktopPortrait,
+            {
+              opacity: 1,
+              duration: PORTRAIT_DURATION * 0.55,
+              ease: portraitFade,
+            },
+            0,
+          );
+        }
 
         // DESKTOP TITLE — REVEAL IN
 
@@ -228,6 +329,21 @@ export default function ServicesIntro() {
             );
           }
 
+          // Keep the existing exit timing, without an entrance-mask reset.
+          if (desktopPortrait) {
+            exitTimeline.to(
+              desktopPortrait,
+              {
+                y: window.innerHeight * PORTRAIT_RISE_DISTANCE,
+                opacity: 0,
+                duration: 0.28,
+                ease: "power2.in",
+                force3D: true,
+              },
+              0,
+            );
+          }
+
           // SCROLL / NUMBER — REVEAL OUT
 
           exitTimeline.to(
@@ -255,6 +371,12 @@ export default function ServicesIntro() {
           gsap.set([...titleLines, ...bottomElements], {
             clearProps: "transform",
           });
+
+          if (desktopPortrait) {
+            gsap.set(desktopPortrait, {
+              clearProps: "transform,opacity",
+            });
+          }
         };
       },
     );
@@ -277,6 +399,7 @@ export default function ServicesIntro() {
         pt-28
         pb-4
 
+        md:relative
         md:justify-end
         md:gap-0
         md:px-[1.8%]
@@ -393,6 +516,35 @@ export default function ServicesIntro() {
         <span ref={numberRef} className="block">
           (01–06)
         </span>
+      </div>
+
+      {/* DESKTOP — PORTRAIT */}
+
+      <div
+        ref={portraitWrapperRef}
+        className="
+          pointer-events-none
+          absolute
+          left-[63.6%]
+          top-[51%]
+          hidden
+          -translate-y-1/2
+          aspect-[1/1.06]
+          w-[clamp(140px,14vw,290px)]
+          overflow-visible
+          md:block
+        "
+      >
+        <div ref={portraitRef} className="relative h-full w-full">
+          <Image
+            src="/rk-portrait-2.jpg"
+            alt="Portrait of Rustam Kerimov"
+            fill
+            unoptimized
+            className="object-cover"
+            draggable={false}
+          />
+        </div>
       </div>
 
       {/* DESKTOP — TITLE */}

@@ -7,7 +7,7 @@ import {
   type Variants,
 } from "framer-motion";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import type { ActivePlane, InfiniteProject } from "./types";
 
@@ -18,7 +18,7 @@ type Props = {
   project: InfiniteProject | null;
   currentMediaIndex: number;
   mediaCount: number;
-  onSelectMedia: (index: number) => void;
+  onSelectMedia: (index: number, keyboard?: boolean) => void;
   onMenuHoverChange: (hovered: boolean) => void;
 };
 
@@ -265,6 +265,71 @@ export default function ProjectDetailsInfo({
 }: Props) {
   const reducedMotion = useReducedMotion() ?? false;
 
+  useEffect(() => {
+    if (!selected || closing || !ready || !project || mediaCount < 2) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "ArrowLeft" &&
+        event.key !== "ArrowRight" &&
+        event.code !== "Space"
+      )
+        return;
+
+      if (
+        event.code === "Space" &&
+        event.target instanceof Element &&
+        event.target.closest("button,a,[role='button']")
+      )
+        return;
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          "input,textarea,select,video,[contenteditable]:not([contenteditable='false'])",
+        )
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      // One media step per press; the existing animation guards
+      // continue to prevent overlapping transitions.
+      if (event.repeat) return;
+
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      const next = (currentMediaIndex + direction + mediaCount) % mediaCount;
+
+      onSelectMedia(next, true);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [
+    selected,
+    closing,
+    ready,
+    project,
+    currentMediaIndex,
+    mediaCount,
+    onSelectMedia,
+  ]);
+
   const description =
     project &&
     "description" in project &&
@@ -355,25 +420,28 @@ export default function ProjectDetailsInfo({
           <motion.div
             variants={sectionVariants}
             className="
-              absolute
-              right-[5%]
-              top-[2.5%]
-              overflow-hidden
-              md:right-[1.8%]
-            "
+    absolute
+    right-[5%]
+    top-[2.5%]
+    overflow-hidden
+    md:right-[1.8%]
+  "
           >
             <motion.p
               variants={reducedMotion ? reducedMaskVariants : maskVariants}
               className="
-                text-[9px]
-                font-medium
-                leading-[1.4]
-                tracking-[0.16em]
-                text-[#ffffff]
-                md:text-[16px]
-              "
+      whitespace-nowrap
+      text-[9px]
+      font-medium
+      leading-[1.4]
+      tracking-[0.04em]
+      text-white
+      md:text-[16px]
+    "
             >
-              Scroll
+              <span className="md:hidden">Swipe</span>
+
+              <span className="hidden md:inline">Scroll / ← → / Space</span>
             </motion.p>
           </motion.div>
 
