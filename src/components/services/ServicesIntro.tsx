@@ -16,8 +16,8 @@ const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
 
 // Same entrance curve as SceneImageReveal.
 const PORTRAIT_DURATION = 1.15;
-const PORTRAIT_RISE_DISTANCE = 0.38;
-const PORTRAIT_OVERSHOOT = 1.0;
+const PORTRAIT_RISE_DISTANCE = 0.15;
+const PORTRAIT_OVERSHOOT = 0;
 
 const portraitLanding = (t: number) =>
   1 +
