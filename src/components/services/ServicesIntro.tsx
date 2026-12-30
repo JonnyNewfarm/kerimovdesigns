@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
@@ -14,18 +13,8 @@ CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
 
-// Same entrance curve as SceneImageReveal.
-const PORTRAIT_DURATION = 1.15;
-const PORTRAIT_RISE_DISTANCE = 0.15;
-const PORTRAIT_OVERSHOOT = 0;
-
-const portraitLanding = (t: number) =>
-  1 +
-  (PORTRAIT_OVERSHOOT + 1) * Math.pow(t - 1, 3) +
-  PORTRAIT_OVERSHOOT * Math.pow(t - 1, 2);
-
-const portraitFade = (t: number) => t * t * (3 - 2 * t);
-
+const DESKTOP_INTRO =
+  "I'm a graphic designer working across visual identities, typography, art direction and motion, driven by curiosity and experimentation.";
 const APPROACH =
   "Curiosity, experimentation and attention to detail guide my work, allowing each project to develop its own visual language.";
 
@@ -36,15 +25,14 @@ export default function ServicesIntro() {
   const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
-  const portraitWrapperRef = useRef<HTMLDivElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
+  const introWrapperRef = useRef<HTMLDivElement>(null);
 
-  // Align the portrait with the actual LinkedIn link in the navbar.
+  // Align the introduction with the actual LinkedIn link in the navbar.
   useLayoutEffect(() => {
     const section = contentRef.current;
-    const portrait = portraitWrapperRef.current;
+    const intro = introWrapperRef.current;
 
-    if (!section || !portrait) return;
+    if (!section || !intro) return;
 
     let active = true;
 
@@ -55,7 +43,7 @@ export default function ServicesIntro() {
         (link) => !link.closest("footer") && link.getClientRects().length > 0,
       );
 
-    const alignPortrait = () => {
+    const alignIntro = () => {
       if (!active || !window.matchMedia("(min-width: 768px)").matches) {
         return;
       }
@@ -67,12 +55,12 @@ export default function ServicesIntro() {
         link.getBoundingClientRect().left -
         section.getBoundingClientRect().left;
 
-      portrait.style.left = `${left}px`;
+      intro.style.left = `${left}px`;
     };
 
-    alignPortrait();
+    alignIntro();
 
-    const observer = new ResizeObserver(alignPortrait);
+    const observer = new ResizeObserver(alignIntro);
     observer.observe(section);
 
     const link = findLinkedIn();
@@ -80,16 +68,16 @@ export default function ServicesIntro() {
     if (navbar) observer.observe(navbar);
     if (link) observer.observe(link);
 
-    const frame = window.requestAnimationFrame(alignPortrait);
-    window.addEventListener("resize", alignPortrait);
-    document.fonts.ready.then(alignPortrait);
+    const frame = window.requestAnimationFrame(alignIntro);
+    window.addEventListener("resize", alignIntro);
+    document.fonts.ready.then(alignIntro);
 
     return () => {
       active = false;
       observer.disconnect();
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", alignPortrait);
-      portrait.style.removeProperty("left");
+      window.removeEventListener("resize", alignIntro);
+      intro.style.removeProperty("left");
     };
   }, []);
 
@@ -147,7 +135,6 @@ export default function ServicesIntro() {
     const title = titleRef.current;
     const scroll = scrollRef.current;
     const number = numberRef.current;
-    const portrait = portraitRef.current;
 
     if (!content || !title || !scroll || !number) return;
 
@@ -172,7 +159,6 @@ export default function ServicesIntro() {
           : [];
 
         const bottomElements = isDesktop ? [scroll] : [number];
-        const desktopPortrait = isDesktop ? portrait : null;
 
         // INITIAL POSITIONS
 
@@ -182,36 +168,6 @@ export default function ServicesIntro() {
         });
 
         const enterTimeline = gsap.timeline();
-
-        // DESKTOP PORTRAIT — SAME FADE-UP AND OVERSHOOT AS THE GALLERY
-        if (desktopPortrait) {
-          gsap.set(desktopPortrait, {
-            y: window.innerHeight * PORTRAIT_RISE_DISTANCE,
-            opacity: 0,
-            force3D: true,
-          });
-
-          enterTimeline.to(
-            desktopPortrait,
-            {
-              y: 0,
-              duration: PORTRAIT_DURATION,
-              ease: portraitLanding,
-              force3D: true,
-            },
-            0,
-          );
-
-          enterTimeline.to(
-            desktopPortrait,
-            {
-              opacity: 1,
-              duration: PORTRAIT_DURATION * 0.55,
-              ease: portraitFade,
-            },
-            0,
-          );
-        }
 
         // DESKTOP TITLE — REVEAL IN
 
@@ -229,7 +185,7 @@ export default function ServicesIntro() {
           );
         }
 
-        // MOBILE TEXT REVEAL
+        // PROFILE / APPROACH TEXT REVEAL
 
         const elements = Array.from(
           content.querySelectorAll<HTMLElement>("[data-services-reveal]"),
@@ -310,7 +266,7 @@ export default function ServicesIntro() {
             );
           }
 
-          // MOBILE TEXT — REVEAL OUT
+          // PROFILE / APPROACH TEXT — REVEAL OUT
 
           if (lines.length) {
             exitTimeline.to(
@@ -322,21 +278,6 @@ export default function ServicesIntro() {
                   amount: 0.06,
                   from: "end",
                 },
-                ease: "power2.in",
-                force3D: true,
-              },
-              0,
-            );
-          }
-
-          // Keep the existing exit timing, without an entrance-mask reset.
-          if (desktopPortrait) {
-            exitTimeline.to(
-              desktopPortrait,
-              {
-                y: window.innerHeight * PORTRAIT_RISE_DISTANCE,
-                opacity: 0,
-                duration: 0.28,
                 ease: "power2.in",
                 force3D: true,
               },
@@ -371,12 +312,6 @@ export default function ServicesIntro() {
           gsap.set([...titleLines, ...bottomElements], {
             clearProps: "transform",
           });
-
-          if (desktopPortrait) {
-            gsap.set(desktopPortrait, {
-              clearProps: "transform,opacity",
-            });
-          }
         };
       },
     );
@@ -518,33 +453,36 @@ export default function ServicesIntro() {
         </span>
       </div>
 
-      {/* DESKTOP — PORTRAIT */}
+      {/* DESKTOP — INTRODUCTION */}
+
+      {/* DESKTOP — INTRODUCTION */}
 
       <div
-        ref={portraitWrapperRef}
+        ref={introWrapperRef}
         className="
-          pointer-events-none
-          absolute
-          left-[63.6%]
-          top-[51%]
-          hidden
-          -translate-y-1/2
-          aspect-[1/1.06]
-          w-[clamp(140px,14vw,290px)]
-          overflow-visible
-          md:block
-        "
+    absolute
+    left-[63.6%]
+    right-[1.8%]
+    top-[51%]
+    hidden
+    -translate-y-1/2
+    md:block
+  "
       >
-        <div ref={portraitRef} className="relative h-full w-full">
-          <Image
-            src="/rk-portrait-2.jpg"
-            alt="Portrait of Rustam Kerimov"
-            fill
-            unoptimized
-            className="object-cover"
-            draggable={false}
-          />
-        </div>
+        <p
+          data-services-reveal
+          className="
+      font-medium
+text-[clamp(16px,1.2vw,24px)]      leading-[1.2]
+      tracking-[-0.025em]
+    "
+        >
+          Independent graphic designer
+          <br />
+          Visual identities &amp; typography
+          <br />
+          Art direction &amp; motion
+        </p>
       </div>
 
       {/* DESKTOP — TITLE */}
