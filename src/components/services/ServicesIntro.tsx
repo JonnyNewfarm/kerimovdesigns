@@ -491,20 +491,21 @@ export default function ServicesIntro() {
         className="
           pointer-events-none
           absolute
-          inset-0
+          inset-x-[1.8%]
+          inset-y-0
           hidden
+          grid-cols-[64%_minmax(0,1fr)]
           items-center
-          justify-center
-          gap-[2.7vw]
-          md:flex
+          md:grid
         "
       >
         <div
           data-services-image
           className="
             relative
+            mr-[2.7vw]
             w-[min(13.1vw,26svh)]
-            shrink-0
+            justify-self-end
           "
         >
           <img
@@ -522,7 +523,7 @@ export default function ServicesIntro() {
           className="
             relative
             w-[min(16.7vw,33.2svh)]
-            shrink-0
+            justify-self-start
           "
         >
           <img
