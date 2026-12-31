@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
@@ -142,6 +141,15 @@ export default function ServicesIntro() {
 
           const render = () => {
             const t = clamp01(progress.t);
+
+            // Return to normal browser rasterization at rest instead of
+            // keeping the photo in a transformed compositing layer.
+            if (t === 1) {
+              image.style.removeProperty("transform");
+              image.style.removeProperty("opacity");
+              return;
+            }
+
             const landing = imageLanding(t);
             const y = window.innerHeight * IMAGE_RISE_DISTANCE * (1 - landing);
 
@@ -479,13 +487,13 @@ export default function ServicesIntro() {
       {/* DESKTOP — PORTRAITS */}
       <div
         className="
+          pointer-events-none
           absolute
+          inset-y-0
           right-[1.8%]
-          top-[50%]
           hidden
-          -translate-y-1/2
           items-center
-          gap-[2.1vw]
+          gap-[1.4vw]
           md:flex
         "
       >
@@ -493,20 +501,17 @@ export default function ServicesIntro() {
           data-services-image
           className="
             relative
-            aspect-[3/4]
-            w-[min(13.2vw,26.3svh)]
+            w-[min(12.1vw,24svh)]
             shrink-0
-            overflow-hidden
           "
         >
-          <Image
-            src="/rk-car.jpg"
-            alt="Rustam Kerimov walking past a car"
-            fill
-            sizes="13.2vw"
-            className="object-cover"
-            priority
-            unoptimized
+          <img
+            src="/rk-side2.jpg"
+            alt="Rustam Kerimov viewed from the side"
+            className="block h-auto w-full"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
 
@@ -514,20 +519,17 @@ export default function ServicesIntro() {
           data-services-image
           className="
             relative
-            aspect-[3/4]
-            w-[min(21.1vw,41.8svh)]
+            w-[min(13.2vw,26.3svh)]
             shrink-0
-            overflow-hidden
           "
         >
-          <Image
-            src="/keri1.jpg"
-            alt="Rustam Kerimov"
-            fill
-            sizes="21.1vw"
-            className="object-cover saturate-[0.8] brightness-[0.98] "
-            priority
-            unoptimized
+          <img
+            src="/rk-car.jpg"
+            alt="Rustam Kerimov walking past a car"
+            className="block h-auto w-full"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </div>
