@@ -42,6 +42,7 @@ export default function ServicesIntro() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
+  const profileRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
   // FIT DESKTOP TITLE
 
@@ -57,7 +58,7 @@ export default function ServicesIntro() {
     const fitTitle = () => {
       if (!active || wrapper.clientWidth === 0) return;
 
-      const availableWidth = wrapper.clientWidth;
+      const availableWidth = wrapper.clientWidth * 0.418;
 
       const referenceWidth = measure.getBoundingClientRect().width;
 
@@ -96,9 +97,10 @@ export default function ServicesIntro() {
     const content = contentRef.current;
     const title = titleRef.current;
     const scroll = scrollRef.current;
+    const profile = profileRef.current;
     const number = numberRef.current;
 
-    if (!content || !title || !scroll || !number) return;
+    if (!content || !title || !scroll || !profile || !number) return;
 
     const mm = gsap.matchMedia();
 
@@ -120,7 +122,7 @@ export default function ServicesIntro() {
           ? Array.from(title.querySelectorAll<HTMLElement>("[data-title-line]"))
           : [];
 
-        const bottomElements = isDesktop ? [scroll] : [number];
+        const bottomElements = isDesktop ? [profile, scroll] : [number];
         const images = isDesktop
           ? Array.from(
               content.querySelectorAll<HTMLElement>("[data-services-image]"),
@@ -489,11 +491,11 @@ export default function ServicesIntro() {
         className="
           pointer-events-none
           absolute
-          inset-y-0
-          right-[1.8%]
+          inset-0
           hidden
           items-center
-          gap-[1.4vw]
+          justify-center
+          gap-[2.7vw]
           md:flex
         "
       >
@@ -501,13 +503,13 @@ export default function ServicesIntro() {
           data-services-image
           className="
             relative
-            w-[min(12.1vw,24svh)]
+            w-[min(13.1vw,26svh)]
             shrink-0
           "
         >
           <img
-            src="/rk-side2.jpg"
-            alt="Rustam Kerimov viewed from the side"
+            src="/rk-car.jpg"
+            alt="Rustam Kerimov walking past a car"
             className="block h-auto w-full"
             loading="eager"
             fetchPriority="high"
@@ -519,13 +521,13 @@ export default function ServicesIntro() {
           data-services-image
           className="
             relative
-            w-[min(13.2vw,26.3svh)]
+            w-[min(16.7vw,33.2svh)]
             shrink-0
           "
         >
           <img
-            src="/rk-car.jpg"
-            alt="Rustam Kerimov walking past a car"
+            src="/rk-side2.jpg"
+            alt="Rustam Kerimov viewed from the side"
             className="block h-auto w-full"
             loading="eager"
             fetchPriority="high"
@@ -564,12 +566,12 @@ export default function ServicesIntro() {
             font-black
             uppercase
             whitespace-nowrap
-            text-[6.8cqw]
+            text-[4.5cqw]
             leading-[0.85]
-            tracking-[-0.015em]
+            tracking-[0em]
           "
         >
-          DESIGN PRACTICE TODAY
+          DESIGN PRACTICE
         </span>
 
         {/* VISIBLE TITLE */}
@@ -586,7 +588,7 @@ export default function ServicesIntro() {
             font-black
             uppercase
             whitespace-nowrap
-            text-[6.8cqw]
+            text-[4.5cqw]
             leading-[0.85]
             tracking-[-0.0em]
           "
@@ -611,13 +613,34 @@ export default function ServicesIntro() {
           ))}
         </h2>
 
+        {/* PROFILE & APPROACH */}
+
+        <span
+          className="
+            absolute
+            left-[64%]
+            bottom-0
+            overflow-hidden
+            whitespace-nowrap
+            font-medium
+            text-[15px]
+            leading-[1.15]
+
+            lg:text-[16px]
+          "
+        >
+          <span ref={profileRef} className="block">
+            Profile &amp; approach
+          </span>
+        </span>
+
         {/* SCROLL */}
 
         <span
           className="
             absolute
             right-0
-            bottom-[0.35vw]
+            bottom-0
             overflow-hidden
             whitespace-nowrap
             font-medium
