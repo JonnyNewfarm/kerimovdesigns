@@ -15,8 +15,7 @@ const EMAIL_ADDRESS = "rustam-98@hotmail.com";
 
 const NAVIGATION_DELAY = 300;
 const HOME_EXIT_DELAY = 650;
-const SERVICES_EXIT_DELAY = 385;
-
+const SERVICES_EXIT_DELAY = 650;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 type NavigationEvent = {

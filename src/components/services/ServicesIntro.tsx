@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
@@ -13,8 +14,26 @@ CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
 const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
 
-const DESKTOP_INTRO =
-  "I'm a graphic designer working across visual identities, typography, art direction and motion, driven by curiosity and experimentation.";
+// Same timings and curves as the landing page's SceneImageReveal.
+const IMAGE_DURATION = 1.15;
+const IMAGE_STAGGER = 0.075;
+const IMAGE_RISE_DISTANCE = 0.38;
+const IMAGE_EXIT_DURATION = 0.5;
+const IMAGE_EXIT_STAGGER_WINDOW = 0.1;
+const IMAGE_OVERSHOOT = 1.0;
+
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+
+const imageLanding = (t: number) =>
+  1 +
+  (IMAGE_OVERSHOOT + 1) * Math.pow(t - 1, 3) +
+  IMAGE_OVERSHOOT * Math.pow(t - 1, 2);
+
+const imageOpacity = (t: number) => {
+  const x = clamp01(t / 0.55);
+  return x * x * (3 - 2 * x);
+};
+
 const APPROACH =
   "Curiosity, experimentation and attention to detail guide my work, allowing each project to develop its own visual language.";
 
@@ -25,62 +44,6 @@ export default function ServicesIntro() {
   const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
-  const introWrapperRef = useRef<HTMLDivElement>(null);
-
-  // Align the introduction with the actual LinkedIn link in the navbar.
-  useLayoutEffect(() => {
-    const section = contentRef.current;
-    const intro = introWrapperRef.current;
-
-    if (!section || !intro) return;
-
-    let active = true;
-
-    const findLinkedIn = () =>
-      Array.from(
-        document.querySelectorAll<HTMLAnchorElement>('a[href*="linkedin.com"]'),
-      ).find(
-        (link) => !link.closest("footer") && link.getClientRects().length > 0,
-      );
-
-    const alignIntro = () => {
-      if (!active || !window.matchMedia("(min-width: 768px)").matches) {
-        return;
-      }
-
-      const link = findLinkedIn();
-      if (!link) return;
-
-      const left =
-        link.getBoundingClientRect().left -
-        section.getBoundingClientRect().left;
-
-      intro.style.left = `${left}px`;
-    };
-
-    alignIntro();
-
-    const observer = new ResizeObserver(alignIntro);
-    observer.observe(section);
-
-    const link = findLinkedIn();
-    const navbar = link?.closest("header, nav") ?? link?.parentElement;
-    if (navbar) observer.observe(navbar);
-    if (link) observer.observe(link);
-
-    const frame = window.requestAnimationFrame(alignIntro);
-    window.addEventListener("resize", alignIntro);
-    document.fonts.ready.then(alignIntro);
-
-    return () => {
-      active = false;
-      observer.disconnect();
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", alignIntro);
-      intro.style.removeProperty("left");
-    };
-  }, []);
-
   // FIT DESKTOP TITLE
 
   useLayoutEffect(() => {
@@ -159,6 +122,11 @@ export default function ServicesIntro() {
           : [];
 
         const bottomElements = isDesktop ? [scroll] : [number];
+        const images = isDesktop
+          ? Array.from(
+              content.querySelectorAll<HTMLElement>("[data-services-image]"),
+            )
+          : [];
 
         // INITIAL POSITIONS
 
@@ -167,7 +135,39 @@ export default function ServicesIntro() {
           force3D: true,
         });
 
+        // Drive both transform and opacity with the same normalized
+        // progress as SceneImageReveal (including its overshoot).
+        const imageItems = images.map((image) => {
+          const progress = { t: 0 };
+
+          const render = () => {
+            const t = clamp01(progress.t);
+            const landing = imageLanding(t);
+            const y = window.innerHeight * IMAGE_RISE_DISTANCE * (1 - landing);
+
+            image.style.transform = `translate3d(0, ${y}px, 0)`;
+            image.style.opacity = String(imageOpacity(t));
+          };
+
+          render();
+          return { progress, render };
+        });
+
         const enterTimeline = gsap.timeline();
+
+        // Outside-in order for two images: left, then right.
+        imageItems.forEach(({ progress, render }, index) => {
+          enterTimeline.to(
+            progress,
+            {
+              t: 1,
+              duration: IMAGE_DURATION,
+              ease: "none",
+              onUpdate: render,
+            },
+            index * IMAGE_STAGGER,
+          );
+        });
 
         // DESKTOP TITLE — REVEAL IN
 
@@ -285,6 +285,25 @@ export default function ServicesIntro() {
             );
           }
 
+          // Reverse the actual progress and curves, just like SceneImageReveal.
+          // This also handles navigation before the entrance has finished.
+          const reverseImages = [...imageItems].reverse();
+          const imageExitStagger =
+            IMAGE_EXIT_STAGGER_WINDOW / Math.max(1, reverseImages.length - 1);
+
+          reverseImages.forEach(({ progress, render }, index) => {
+            exitTimeline!.to(
+              progress,
+              {
+                t: 0,
+                duration: IMAGE_EXIT_DURATION,
+                ease: "none",
+                onUpdate: render,
+              },
+              index * imageExitStagger,
+            );
+          });
+
           // SCROLL / NUMBER — REVEAL OUT
 
           exitTimeline.to(
@@ -311,6 +330,10 @@ export default function ServicesIntro() {
 
           gsap.set([...titleLines, ...bottomElements], {
             clearProps: "transform",
+          });
+          images.forEach((image) => {
+            image.style.removeProperty("opacity");
+            image.style.removeProperty("transform");
           });
         };
       },
@@ -453,36 +476,60 @@ export default function ServicesIntro() {
         </span>
       </div>
 
-      {/* DESKTOP — INTRODUCTION */}
-
-      {/* DESKTOP — INTRODUCTION */}
-
+      {/* DESKTOP — PORTRAITS */}
       <div
-        ref={introWrapperRef}
         className="
-    absolute
-    left-[63.6%]
-    right-[1.8%]
-    top-[51%]
-    hidden
-    -translate-y-1/2
-    md:block
-  "
+          absolute
+          right-[1.8%]
+          top-[50%]
+          hidden
+          -translate-y-1/2
+          items-center
+          gap-[2.1vw]
+          md:flex
+        "
       >
-        <p
-          data-services-reveal
+        <div
+          data-services-image
           className="
-      font-medium
-text-[clamp(16px,1.2vw,24px)]      leading-[1.2]
-      tracking-[-0.025em]
-    "
+            relative
+            aspect-[3/4]
+            w-[min(13.2vw,26.3svh)]
+            shrink-0
+            overflow-hidden
+          "
         >
-          Independent graphic designer
-          <br />
-          Visual identities &amp; typography
-          <br />
-          Art direction &amp; motion
-        </p>
+          <Image
+            src="/rk-car.jpg"
+            alt="Rustam Kerimov walking past a car"
+            fill
+            sizes="13.2vw"
+            className="object-cover"
+            priority
+            unoptimized
+          />
+        </div>
+
+        <div
+          data-services-image
+          className="
+            relative
+            aspect-[3/4]
+            w-[min(21.1vw,41.8svh)]
+            shrink-0
+            overflow-hidden
+          "
+        >
+          <Image
+            src="/keri1.jpg"
+            alt="Rustam Kerimov"
+            fill
+            sizes="21.1vw"
+            className="object-cover saturate-[0.8] brightness-[0.98] "
+            priority
+            unoptimized
+          />
+        </div>
       </div>
 
       {/* DESKTOP — TITLE */}
