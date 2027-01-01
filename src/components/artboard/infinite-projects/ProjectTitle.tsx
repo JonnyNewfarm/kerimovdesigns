@@ -14,7 +14,7 @@ export default function ProjectTitle({ titleRef, title }: Props) {
         titleRef.current = element;
       }}
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-0 z-[40] max-w-[90vw] break-words font-bueno font-bold uppercase leading-[1.02] tracking-[0.005em] text-white mix-blend-difference"
+      className="pointer-events-none absolute left-0 top-0 z-[40] max-w-[90vw] break-words font-bueno font-bold uppercase leading-[1.02] tracking-[0.005em] text-color"
       style={{
         opacity: 0,
         willChange: "left, top, transform, opacity",
