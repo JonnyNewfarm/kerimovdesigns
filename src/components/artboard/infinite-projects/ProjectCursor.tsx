@@ -33,7 +33,13 @@ export default function ProjectCursor({
   const textRef = useRef<HTMLSpanElement>(null);
   const squareRef = useRef<HTMLSpanElement>(null);
 
-  const [label, setLabel] = useState<CursorLabel>("RETURN");
+  const [{ label, overImage }, setCursorState] = useState<{
+    label: CursorLabel;
+    overImage: boolean;
+  }>({ label: "RETURN", overImage: false });
+
+  const useDifference = overImage || menuHovered;
+  const cursorColor = useDifference ? "#ffffff" : "var(--foreground, #f8f8f8)";
 
   const latestRef = useRef({
     hasMultipleMedia,
@@ -170,19 +176,22 @@ export default function ProjectCursor({
     let previousFrameTime = 0;
 
     let previousLabel: CursorLabel | null = null;
+    let previousOverImage: boolean | null = null;
 
     const updateLabel = () => {
       if (!initialized) return;
 
-      const next: CursorLabel =
-        latestRef.current.hasMultipleMedia &&
-        latestRef.current.isOverImage.current?.(targetX, targetY)
-          ? "NEXT"
-          : "RETURN";
+      const overImage = Boolean(
+        latestRef.current.isOverImage.current?.(targetX, targetY),
+      );
 
-      if (next !== previousLabel) {
+      const next: CursorLabel =
+        latestRef.current.hasMultipleMedia && overImage ? "NEXT" : "RETURN";
+
+      if (next !== previousLabel || overImage !== previousOverImage) {
         previousLabel = next;
-        setLabel(next);
+        previousOverImage = overImage;
+        setCursorState({ label: next, overImage });
       }
     };
 
@@ -434,8 +443,10 @@ export default function ProjectCursor({
       <div
         ref={cursorRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[9999] mix-blend-difference opacity-0"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] opacity-0"
         style={{
+          color: cursorColor,
+          mixBlendMode: useDifference ? "difference" : "normal",
           transform: "translate3d(-200px, -200px, 0)",
           willChange: "transform, opacity",
         }}
@@ -448,15 +459,17 @@ export default function ProjectCursor({
             >
               <span
                 ref={textRef}
-                className="block whitespace-nowrap font-sans text-[14px] font-semibold uppercase leading-none tracking-[0.11em] text-white will-change-transform"
+                className="block whitespace-nowrap font-sans text-[14px] font-semibold uppercase leading-none tracking-[0.11em] will-change-transform"
+                style={{ color: cursorColor }}
               >
                 {label}
               </span>
 
               <span
                 ref={squareRef}
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[8px] w-[8px] -translate-x-1/2 -translate-y-1/2 bg-white opacity-0"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[8px] w-[8px] -translate-x-1/2 -translate-y-1/2 opacity-0"
                 style={{
+                  backgroundColor: cursorColor,
                   scale: 0.35,
                   willChange: "transform, opacity",
                 }}
