@@ -347,55 +347,60 @@ function ProjectGrid({
 
   return (
     <section aria-label="Selected work" className="pb-16">
-      <div className="grid grid-cols-2 items-start gap-x-4 gap-y-8">
-        {" "}
-        {projects.map((project, index) => (
-          <motion.div
-            key={String(project.id)}
-            className="min-w-0"
-            initial={
-              reducedMotion
-                ? false
-                : {
-                    opacity: 0,
-                    y: 24,
+      <div className="grid grid-cols-2 items-start gap-x-4">
+        {[0, 1].map((column) => (
+          <div key={column} className="flex min-w-0 flex-col gap-8">
+            {projects
+              .filter((_, index) => index % 2 === column)
+              .map((project) => (
+                <motion.div
+                  key={String(project.id)}
+                  className="min-w-0"
+                  initial={
+                    reducedMotion
+                      ? false
+                      : {
+                          opacity: 0,
+                          y: 24,
+                        }
                   }
-            }
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.15,
-            }}
-            transition={{
-              duration: reducedMotion ? 0 : 0.9,
-              delay: reducedMotion ? 0 : (index % 2) * 0.12,
-              ease,
-            }}
-          >
-            <MobileLink
-              href={`/project/${encodeURIComponent(String(project.id))}`}
-              navigate={navigate}
-              ariaLabel={`View ${project.title}`}
-              className="group block min-w-0 outline-offset-4"
-            >
-              <div className="relative w-full overflow-hidden">
-                <img
-                  src={project.src}
-                  alt={project.title}
-                  className="block h-auto w-full"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+                  whileInView={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  viewport={{
+                    once: true,
+                    amount: 0.15,
+                  }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.9,
+                    delay: reducedMotion ? 0 : column * 0.12,
+                    ease,
+                  }}
+                >
+                  <MobileLink
+                    href={`/project/${encodeURIComponent(String(project.id))}`}
+                    navigate={navigate}
+                    ariaLabel={`View ${project.title}`}
+                    className="group block min-w-0 outline-offset-4"
+                  >
+                    <div className="relative w-full overflow-hidden">
+                      <img
+                        src={project.src}
+                        alt={project.title}
+                        className="block h-auto w-full"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
 
-              <h3 className="mt-1.5 text-[10px] font-medium uppercase leading-[1.25] sm:text-[12px]">
-                {project.title}
-              </h3>
-            </MobileLink>
-          </motion.div>
+                    <h3 className="mt-1.5 text-[10px] font-medium uppercase leading-[1.25] sm:text-[12px]">
+                      {project.title}
+                    </h3>
+                  </MobileLink>
+                </motion.div>
+              ))}
+          </div>
         ))}
       </div>
     </section>
@@ -710,7 +715,7 @@ function MobileProject({ project }: { project: InfiniteProject }) {
       {(project.description?.trim() ||
         project.type?.trim() ||
         project.tools?.trim()) && (
-        <div className="mt-12 text-[#e7e3dd]">
+        <div className="mt-12 text-color">
           {project.description?.trim() && (
             <p
               className="
@@ -780,7 +785,7 @@ function MobileAbout() {
               absolute bottom-[-0.52em] left-[5%] z-10
               font-bueno text-2xl
               font-bold uppercase leading-[0.85]
-              tracking-[-0.045em] text-[#e7e3dd]
+              tracking-[-0.045em] text-color
             "
           >
             <RevealText
@@ -793,19 +798,19 @@ function MobileAbout() {
       </section>
 
       <div className="pt-[clamp(105px,22vw,150px)]">
-        <div className="max-w-[500px] space-y-7  text-[clamp(19px,5vw,24px)] leading-[1.4] text-[#e7e3dd]/90">
+        <div className="max-w-[500px] space-y-7  text-[clamp(19px,5vw,24px)] leading-[1.4] text-foreground/90">
           <p>
             A graphic designer exploring visual identities, typography and
             motion.
           </p>
 
-          <p className="text-[#e7e3dd]//90">
+          <p className="text-foreground/90">
             Creating distinctive visual experiences across branding, editorial
             design, art direction and animation.
           </p>
         </div>
 
-        <p className="mt-12 font-sans text-[11px] uppercase tracking-[0.1em] text-[#e7e3dd]/90">
+        <p className="mt-12 font-sans text-[11px] uppercase tracking-[0.1em] text-foreground/90">
           Oslo, Norway / Age: 27
         </p>
       </div>
@@ -846,7 +851,7 @@ function MobileAbout() {
                 )}
               </div>
 
-              <p className="mt-6 max-w-[490px] font-bueno text-[clamp(17px,4.5vw,21px)] leading-[1.45] text-[#e7e3dd]/90">
+              <p className="mt-6 max-w-[490px] font-bueno text-[clamp(17px,4.5vw,21px)] leading-[1.45] text-foreground/90">
                 {service.description}
               </p>
             </section>
@@ -926,7 +931,7 @@ export default function MobilePortfolio({ projects }: Props) {
         w-full
         overflow-x-clip
         bg-[#0b0c09]
-        text-[#e7e3dd]
+        text-color
       "
     >
       <div className={`w-full px-[5%] ${isAbout ? "pt-0" : "pt-[72px]"}`}>

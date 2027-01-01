@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import TextColorToggle from "../TextColorToggle";
 
 import { setSceneRevealLeaving } from "../sceneRevealState";
 
@@ -16,6 +17,7 @@ const EMAIL_ADDRESS = "rustam-98@hotmail.com";
 const NAVIGATION_DELAY = 300;
 const HOME_EXIT_DELAY = 650;
 const SERVICES_EXIT_DELAY = 650;
+
 const ease = [0.16, 1, 0.3, 1] as const;
 
 type NavigationEvent = {
@@ -178,7 +180,7 @@ export default function Navbar() {
   };
 
   const baseText =
-    "text-[15px] font-medium leading-[1.15] tracking-normal lg:text-[16px]";
+    "text-[clamp(11px,3.65vw,15px)] font-medium leading-[1.15] tracking-normal md:text-[15px] lg:text-[16px]";
 
   const linkClass =
     "w-fit whitespace-nowrap transition-opacity duration-300 hover:opacity-50";
@@ -212,11 +214,12 @@ export default function Navbar() {
         className={`
           grid
           w-full
-          grid-cols-6
+          grid-cols-[minmax(0,1fr)_auto]
           items-start
-          gap-x-3
+          gap-x-2
 
           md:grid-cols-12
+          md:gap-x-3
 
           lg:grid-cols-[19%_26%_19%_minmax(0,1fr)_auto]
           lg:gap-x-0
@@ -229,10 +232,11 @@ export default function Navbar() {
         <Reveal
           delay={0}
           className="
-            col-start-1
-            col-span-3
+            hidden
             whitespace-nowrap
 
+            md:block
+            md:col-start-1
             md:col-span-3
 
             lg:col-start-1
@@ -251,7 +255,7 @@ export default function Navbar() {
             whitespace-nowrap
 
             md:col-start-4
-            md:col-span-6
+            md:col-span-4
             md:block
 
             lg:col-start-2
@@ -261,19 +265,24 @@ export default function Navbar() {
           <span>Gallery of work (2024 — 2026)</span>
         </Reveal>
 
-        {/* LOCATION */}
+        {/* TEXT COLOR */}
 
         <Reveal
           delay={0.08}
           className="
-            hidden
+            col-start-1
+            col-span-1
+            justify-self-start
+            whitespace-nowrap
+
+            md:col-start-8
+            md:col-span-2
 
             lg:col-start-3
             lg:col-span-1
-            lg:block
           "
         >
-          <span className="whitespace-nowrap">Oslo, Norway</span>
+          <TextColorToggle />
         </Reveal>
 
         {/* CONNECT */}
@@ -337,8 +346,8 @@ export default function Navbar() {
         <Reveal
           delay={0.24}
           className="
-            col-start-4
-            col-span-3
+            col-start-2
+            col-span-1
             justify-self-end
 
             md:col-start-10
@@ -370,7 +379,7 @@ export default function Navbar() {
                 ${
                   (isPortfolioRoute && !isLeavingHome) || isLeavingServices
                     ? "opacity-100"
-                    : "opacity-40"
+                    : "opacity-60"
                 }
               `}
             >
@@ -401,7 +410,7 @@ export default function Navbar() {
                 ${
                   (isServicesRoute && !isLeavingServices) || isLeavingHome
                     ? "opacity-100"
-                    : "opacity-40"
+                    : "opacity-60"
                 }
               `}
             >

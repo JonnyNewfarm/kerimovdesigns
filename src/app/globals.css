@@ -3,6 +3,23 @@
 @theme inline {
   --font-sans: var(--font-geist);
   --font-display: var(--font-geist);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+}
+
+/* TEXT COLOR MODES */
+
+:root {
+  --background: #020302;
+  --foreground: #f8f8f8;
+}
+
+:root[data-theme="white"] {
+  --foreground: #f8f8f8;
+}
+
+:root[data-theme="cobalt"] {
+  --foreground: #4b69ff;
 }
 
 html,
@@ -12,55 +29,64 @@ body {
   scrollbar-width: none;
   -ms-overflow-style: none;
   font-family: var(--font-geist), Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+body,
+.text-color {
+  transition: color 500ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* LEGACY FONT CLASSES */
 
-.font-satoshi {
-  font-family: var(--font-geist), sans-serif;
-}
-
-.satoshi-regular {
-  font-family: var(--font-geist), sans-serif;
-  font-weight: 400;
-}
-
-.satoshi-medium {
-  font-family: var(--font-geist), sans-serif;
-  font-weight: 500;
-}
-
-.satoshi-bold {
-  font-family: var(--font-geist), sans-serif;
-  font-weight: 700;
-}
-
-.satoshi-black {
-  font-family: var(--font-geist), sans-serif;
-  font-weight: 900;
-}
 
 /* COLORS */
 
 .bg-dark {
-  background-color: #020302;
+  background-color: var(--background);
 }
 
 .text-color {
-  color: #f8f8f8;
+  color: var(--foreground);
 }
 
+/* TEXT COLOR TOGGLE */
 
+.text-color-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  white-space: nowrap;
+}
 
+.text-color-toggle button {
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.5;
+  transition: opacity 300ms ease;
+}
 
+.text-color-toggle button:hover,
+.text-color-toggle button:focus-visible {
+  opacity: 0.8;
+}
 
+:root:not([data-theme="cobalt"]) .text-color-toggle [data-color="white"],
+:root[data-theme="cobalt"] .text-color-toggle [data-color="cobalt"] {
+  opacity: 1;
+}
 
-/* POSTER CURSOR */
-
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .text-color,
+  .text-color-toggle button {
+    transition: none;
+  }
+}
 
 /* LINK 404 */
 

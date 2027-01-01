@@ -8,8 +8,8 @@ const BOTTOM_GAP = 24;
 const TICK_SPACING = 13;
 
 const TICK_BASELINE = 42;
-const TICK_HEIGHT = 12; // Før 10
-const ACTIVE_HEIGHT = 40; // Behold
+const TICK_HEIGHT = 12;
+const ACTIVE_HEIGHT = 40;
 const FOCUS_RADIUS = 1.55;
 
 export type TimelineDraw = (
@@ -35,6 +35,15 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
     const ctx = canvas?.getContext("2d");
 
     if (!canvas || !ctx) return;
+
+    const root = document.documentElement;
+
+    const readForeground = () =>
+      getComputedStyle(root).getPropertyValue("--foreground").trim() ||
+      "#f8f8f8";
+
+    let foreground = readForeground();
+    let isCobalt = root.dataset.theme === "cobalt";
 
     let lastOffset = NaN;
     let lastWidth = 0;
@@ -75,6 +84,10 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
       ctx.clearRect(0, 0, width, HEIGHT);
       ctx.lineWidth = 1;
 
+      // Both text and ticks use the current text theme.
+      ctx.strokeStyle = foreground;
+      ctx.fillStyle = foreground;
+
       const center = width / 2;
 
       const count = Math.max(1, Math.round(totalWidth / TICK_SPACING));
@@ -85,8 +98,8 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
       const radius = step * FOCUS_RADIUS;
 
-      // Alle små streker tegnes samlet.
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      // All small ticks are drawn together.
+      ctx.globalAlpha = isCobalt ? 0.5 : 0.28;
       ctx.beginPath();
 
       for (let x = phase; x <= width; x += step) {
@@ -98,7 +111,7 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
       ctx.stroke();
 
-      // Kun strekene rundt midten tegnes individuelt.
+      // Draw the ticks around the center individually.
       for (let x = phase; x <= width; x += step) {
         const distance = Math.abs(x - center);
 
@@ -109,9 +122,11 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
         const height = TICK_HEIGHT + (ACTIVE_HEIGHT - TICK_HEIGHT) * emphasis;
 
-        const opacity = 0.36 + 0.68 * emphasis;
+        const opacity = isCobalt
+          ? 0.58 + 0.46 * emphasis
+          : 0.36 + 0.68 * emphasis;
 
-        ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
+        ctx.globalAlpha = Math.min(1, opacity);
 
         ctx.beginPath();
         ctx.moveTo(x, TICK_BASELINE - height);
@@ -122,7 +137,6 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
       ctx.font = "16px Arial,  sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
 
       for (const plane of planes) {
         const project = projects[plane.index];
@@ -147,9 +161,13 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
 
         if (x < -45 || x > width + 45) continue;
 
-        ctx.strokeStyle = isNewYear
-          ? "rgba(255, 255, 255, 0.48)"
-          : "rgba(255, 255, 255, 0.36)";
+        ctx.globalAlpha = isCobalt
+          ? isNewYear
+            ? 0.7
+            : 0.58
+          : isNewYear
+            ? 0.48
+            : 0.36;
 
         ctx.beginPath();
 
@@ -158,14 +176,42 @@ export default function ProjectTimeline({ projects, drawRef, visible }: Props) {
         ctx.stroke();
 
         if (isNewYear) {
+          ctx.globalAlpha = isCobalt ? 1 : 0.72;
           ctx.fillText(project.type, x + 4, TICK_BASELINE + 6);
         }
       }
+
+      ctx.globalAlpha = 1;
     };
+
+    // Redraw on theme changes, even if the gallery is stationary.
+    // No computed-style reads inside the scroll/render loop.
+    const observer = new MutationObserver(() => {
+      const nextForeground = readForeground();
+      const nextIsCobalt = root.dataset.theme === "cobalt";
+
+      if (nextForeground === foreground && nextIsCobalt === isCobalt) return;
+
+      foreground = nextForeground;
+      isCobalt = nextIsCobalt;
+
+      if (lastPlanes && Number.isFinite(lastOffset)) {
+        const offset = lastOffset;
+        lastOffset = NaN;
+        draw(offset, lastTotalWidth, lastPlanes, lastWidth);
+      }
+    });
+
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     drawRef.current = draw;
 
     return () => {
+      observer.disconnect();
+
       if (drawRef.current === draw) {
         drawRef.current = null;
       }

@@ -161,7 +161,7 @@ function InlineInfoField({
         text-[clamp(13px,1.1vw,19px)]
         font-medium
         leading-[1.3]
-        text-[#e7e3dd]
+        text-color
       "
     >
       <span>
@@ -219,7 +219,7 @@ function DescriptionField({
             setOpen((previous) => !previous);
           }
         }}
-        className="block cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-left text-[clamp(13px,1.1vw,19px)] font-medium leading-[1.3] text-[#e7e3dd]"
+        className="block cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-left text-[clamp(13px,1.1vw,19px)] font-medium leading-[1.3] text-color"
       >
         <RevealText
           text="Description"
@@ -242,9 +242,9 @@ function DescriptionField({
           initial={false}
           animate={{ opacity: open ? 1 : 0, y: open ? 0 : -4 }}
           transition={{ duration: reducedMotion ? 0 : 0.2, ease }}
-          className="border-[1px] border-[#e7e3dd]/20 bg-[#101010] px-5 py-4"
+          className="border-[1px] border-foreground/20 bg-[#101010] px-5 py-4"
         >
-          <p className="text-[clamp(12px,0.95vw,17px)] font-normal leading-[1.45] tracking-[-0.01em] text-[#e7e3dd]">
+          <p className="text-[clamp(12px,0.95vw,17px)] font-normal leading-[1.45] tracking-[-0.01em] text-color">
             {description}
           </p>
         </motion.div>
@@ -374,7 +374,7 @@ export default function ProjectDetailsInfo({
             absolute
             inset-0
             z-20
-            text-[#e7e3dd]
+            text-color
           "
         >
           {/* DESCRIPTION, YEAR & TOOLS — TOP LEFT */}
@@ -435,7 +435,7 @@ export default function ProjectDetailsInfo({
       font-medium
       leading-[1.4]
       tracking-[0.04em]
-      text-white
+      text-color
       md:text-[16px]
     "
             >
@@ -475,7 +475,7 @@ export default function ProjectDetailsInfo({
                   uppercase
                   leading-[1.08]
                   tracking-[-0.012em]
-                  text-[#e7e3dd]
+                  text-color
                   md:text-[clamp(22px,1.6vw,27px)]
                 "
               >
@@ -560,7 +560,7 @@ export default function ProjectDetailsInfo({
                           focus-visible:outline
                           focus-visible:outline-1
                           focus-visible:-outline-offset-1
-                          focus-visible:outline-[#e7e3dd]
+                          focus-visible:outline-foreground
                           md:w-[clamp(42px,3.2vw,62px)]
                         "
                       >
