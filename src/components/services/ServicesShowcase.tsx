@@ -21,6 +21,24 @@ const SERVICE_TITLES = [
   "Editorial design",
 ];
 
+const PROFILE =
+  "I'm Rustam Kerimov, an independent graphic designer based in Oslo, working across identity, typography and motion.";
+
+const SHOWCASE_ROWS = [
+  {
+    key: "profile",
+    title: "Profile",
+    description: PROFILE,
+    isProfile: true,
+  },
+  ...SECTIONS.map((section, index) => ({
+    key: section.src,
+    title: SERVICE_TITLES[index],
+    description: section.description,
+    isProfile: false,
+  })),
+];
+
 export default function ServicesShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -31,40 +49,49 @@ export default function ServicesShowcase() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const descriptions = Array.from(
-        section.querySelectorAll<HTMLElement>("[data-description]"),
-      );
+    mm.add(
+      {
+        desktop: "(min-width: 768px)",
+        mobile: "(max-width: 767px)",
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
 
-      const splits = descriptions.map((description) =>
-        SplitText.create(description, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "reveal-line",
-          autoSplit: true,
+        const descriptions = Array.from(
+          section.querySelectorAll<HTMLElement>("[data-description]"),
+        ).filter((description) => description.getClientRects().length > 0);
 
-          onSplit(self) {
-            return gsap.from(self.lines, {
-              yPercent: 110,
-              duration: 1.25,
-              stagger: 0.1,
-              ease: "services-unmask",
-              force3D: true,
+        const splits = descriptions.map((description) =>
+          SplitText.create(description, {
+            type: "lines",
+            mask: "lines",
+            linesClass: "reveal-line",
+            autoSplit: true,
 
-              scrollTrigger: {
-                trigger: description,
-                start: "top 90%",
-                once: true,
-              },
-            });
-          },
-        }),
-      );
+            onSplit(self) {
+              return gsap.from(self.lines, {
+                yPercent: 110,
+                duration: 1.25,
+                stagger: 0.1,
+                ease: "services-unmask",
+                force3D: true,
 
-      return () => {
-        splits.forEach((split) => split.revert());
-      };
-    });
+                scrollTrigger: {
+                  trigger: description,
+                  start: "top 90%",
+                  once: true,
+                },
+              });
+            },
+          }),
+        );
+
+        return () => {
+          splits.forEach((split) => split.revert());
+        };
+      },
+    );
 
     return () => mm.revert();
   }, []);
@@ -93,11 +120,11 @@ export default function ServicesShowcase() {
           md:gap-[2vw]
         "
       >
-        {SECTIONS.map((section, index) => (
+        {SHOWCASE_ROWS.map((row, index) => (
           <article
-            key={section.src}
-            className="
-              grid
+            key={row.key}
+            className={`
+              ${row.isProfile ? "hidden md:grid" : "grid"}
               grid-cols-6
               items-baseline
               gap-x-3
@@ -109,7 +136,7 @@ export default function ServicesShowcase() {
 
               lg:grid-cols-[17%_47%_minmax(0,1fr)]
               lg:gap-x-0
-            "
+            `}
           >
             {/* NUMBER */}
 
@@ -129,10 +156,11 @@ export default function ServicesShowcase() {
                 lg:col-span-1
               "
             >
-              {index + 1}.
+              <span className="hidden md:inline">{index + 1}.</span>
+              {!row.isProfile && <span className="md:hidden">{index}.</span>}
             </span>
 
-            {/* SERVICE TITLE */}
+            {/* TITLE */}
 
             <h3
               className="
@@ -151,7 +179,7 @@ export default function ServicesShowcase() {
                 lg:col-span-1
               "
             >
-              {SERVICE_TITLES[index]}
+              {row.title}
             </h3>
 
             {/* DESCRIPTION */}
@@ -176,7 +204,7 @@ export default function ServicesShowcase() {
                 lg:max-w-[83.333%]
               "
             >
-              {section.description}
+              {row.description}
             </p>
           </article>
         ))}
