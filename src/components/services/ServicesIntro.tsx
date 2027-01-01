@@ -537,6 +537,61 @@ export default function ServicesIntro() {
         </div>
       </div>
 
+      {/* DESKTOP — ROLE / LOCATION */}
+
+      <div
+        className="
+          pointer-events-none
+          absolute
+          inset-x-[1.8%]
+          top-1/2
+          hidden
+          -translate-y-1/2
+          grid-cols-12
+          items-center
+          gap-x-3
+          font-medium
+          text-[15px]
+          leading-[1.15]
+
+          md:grid
+
+          lg:grid-cols-[19%_26%_19%_minmax(0,1fr)_auto]
+          lg:gap-x-0
+          lg:text-[16px]
+        "
+      >
+        <span
+          data-services-reveal
+          className="
+            col-start-1
+            col-span-3
+            block
+            whitespace-nowrap
+
+            lg:col-span-1
+          "
+        >
+          Graphic designer
+        </span>
+
+        <span
+          data-services-reveal
+          className="
+            col-start-10
+            col-span-3
+            block
+            justify-self-end
+            whitespace-nowrap
+
+            lg:col-start-5
+            lg:col-span-1
+          "
+        >
+          Oslo, Norway
+        </span>
+      </div>
+
       {/* DESKTOP — TITLE */}
 
       <div
