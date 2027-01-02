@@ -11,7 +11,7 @@ gsap.registerPlugin(SplitText, CustomEase);
 
 CustomEase.create("services-unmask", "M0,0 C0.16,1 0.3,1 1,1");
 
-const TITLE_LINES = ["MY CREATIVE", "DESIGN PRACTICE"];
+const TITLE_LINES = ["Graphic", "Designer"];
 
 // Same timings and curves as the landing page's SceneImageReveal.
 const IMAGE_DURATION = 1.15;
@@ -38,58 +38,11 @@ const APPROACH =
 
 export default function ServicesIntro() {
   const contentRef = useRef<HTMLElement>(null);
-  const titleWrapperRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const titleMeasureRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLSpanElement>(null);
   const profileRef = useRef<HTMLSpanElement>(null);
+  const locationRef = useRef<HTMLSpanElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
-  // FIT DESKTOP TITLE
-
-  useLayoutEffect(() => {
-    const wrapper = titleWrapperRef.current;
-    const title = titleRef.current;
-    const measure = titleMeasureRef.current;
-
-    if (!wrapper || !title || !measure) return;
-
-    let active = true;
-
-    const fitTitle = () => {
-      if (!active || wrapper.clientWidth === 0) return;
-
-      const availableWidth = wrapper.clientWidth * 0.418;
-
-      const referenceWidth = measure.getBoundingClientRect().width;
-
-      const referenceSize = parseFloat(
-        window.getComputedStyle(measure).fontSize,
-      );
-
-      if (!referenceWidth || !referenceSize) return;
-
-      const nextSize =
-        Math.floor(referenceSize * (availableWidth / referenceWidth) * 100) /
-        100;
-
-      title.style.fontSize = `${nextSize}px`;
-    };
-
-    fitTitle();
-
-    const observer = new ResizeObserver(fitTitle);
-
-    observer.observe(wrapper);
-    observer.observe(measure);
-
-    document.fonts.ready.then(fitTitle);
-
-    return () => {
-      active = false;
-      observer.disconnect();
-      title.style.removeProperty("font-size");
-    };
-  }, []);
 
   // REVEAL ANIMATIONS
 
@@ -99,8 +52,10 @@ export default function ServicesIntro() {
     const scroll = scrollRef.current;
     const profile = profileRef.current;
     const number = numberRef.current;
+    const location = locationRef.current;
 
-    if (!content || !title || !scroll || !profile || !number) return;
+    if (!content || !title || !scroll || !profile || !number || !location)
+      return;
 
     const mm = gsap.matchMedia();
 
@@ -122,7 +77,9 @@ export default function ServicesIntro() {
           ? Array.from(title.querySelectorAll<HTMLElement>("[data-title-line]"))
           : [];
 
-        const bottomElements = isDesktop ? [profile, scroll] : [number];
+        const bottomElements = isDesktop
+          ? [location, profile, scroll]
+          : [number];
         const images = isDesktop
           ? Array.from(
               content.querySelectorAll<HTMLElement>("[data-services-image]"),
@@ -165,7 +122,7 @@ export default function ServicesIntro() {
 
         const enterTimeline = gsap.timeline();
 
-        // Outside-in order for two images: left, then right.
+        // Same image entrance timing as the landing gallery.
         imageItems.forEach(({ progress, render }, index) => {
           enterTimeline.to(
             progress,
@@ -486,48 +443,22 @@ export default function ServicesIntro() {
         </span>
       </div>
 
-      {/* DESKTOP — PORTRAITS */}
+      {/* DESKTOP — CENTERED PORTRAIT */}
+
       <div
         className="
           pointer-events-none
           absolute
-          inset-x-[1.8%]
-          inset-y-0
+          inset-0
           hidden
-          grid-cols-[64%_minmax(0,1fr)]
-          items-center
+          place-items-center
+
           md:grid
         "
       >
-        <div
-          data-services-image
-          className="
-            relative
-            mr-[2.7vw]
-            w-[min(13.1vw,26svh)]
-            justify-self-end
-          "
-        >
+        <div data-services-image className="relative w-[min(20vw,40svh)]">
           <img
-            src="/rk-car.jpg"
-            alt="Rustam Kerimov walking past a car"
-            className="block h-auto w-full"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-
-        <div
-          data-services-image
-          className="
-            relative
-            w-[min(16.7vw,33.2svh)]
-            justify-self-start
-          "
-        >
-          <img
-            src="/rk-side2.jpg"
+            src="/ker-new-3.jpg"
             alt="Rustam Kerimov viewed from the side"
             className="block h-auto w-full"
             loading="eager"
@@ -537,9 +468,11 @@ export default function ServicesIntro() {
         </div>
       </div>
 
-      {/* DESKTOP — ROLE / LOCATION */}
+      {/* DESKTOP — GRAPHIC / DESIGNER */}
 
-      <div
+      <h2
+        ref={titleRef}
+        aria-label="Graphic designer"
         className="
           pointer-events-none
           absolute
@@ -547,9 +480,40 @@ export default function ServicesIntro() {
           top-1/2
           hidden
           -translate-y-1/2
-          grid-cols-12
           items-center
+          justify-between
+          font-medium
+          text-[clamp(24px,2.4vw,48px)]
+          leading-none
+          tracking-[-0.025em]
+
+          md:flex
+        "
+      >
+        {TITLE_LINES.map((line) => (
+          <span
+            key={line}
+            aria-hidden="true"
+            className="block w-max overflow-hidden whitespace-nowrap -my-[0.08em] py-[0.08em]"
+          >
+            <span data-title-line className="block">
+              {line}
+            </span>
+          </span>
+        ))}
+      </h2>
+
+      {/* DESKTOP — BOTTOM ROW */}
+
+      <div
+        className="
+          relative
+          hidden
+          w-full
+          grid-cols-12
+          items-end
           gap-x-3
+          whitespace-nowrap
           font-medium
           text-[15px]
           leading-[1.15]
@@ -562,148 +526,43 @@ export default function ServicesIntro() {
         "
       >
         <span
-          data-services-reveal
           className="
             col-start-1
             col-span-3
-            block
-            whitespace-nowrap
-
-            lg:col-span-1
-          "
-        >
-          Graphic designer
-        </span>
-
-        <span
-          data-services-reveal
-          className="
-            col-start-10
-            col-span-3
-            block
-            justify-self-end
-            whitespace-nowrap
-
-            lg:col-start-5
-            lg:col-span-1
-          "
-        >
-          Oslo, Norway
-        </span>
-      </div>
-
-      {/* DESKTOP — TITLE */}
-
-      <div
-        ref={titleWrapperRef}
-        className="
-          relative
-          hidden
-          w-full
-          [container-type:inline-size]
-
-          md:block
-        "
-      >
-        {/* INVISIBLE FONT SIZE REFERENCE */}
-
-        <span
-          ref={titleMeasureRef}
-          aria-hidden="true"
-          className="
-            pointer-events-none
-            invisible
-            absolute
-            left-0
-            top-0
-            block
-            w-max
-            font-sans
-            font-black
-            uppercase
-            whitespace-nowrap
-            text-[4.5cqw]
-            leading-[0.85]
-            tracking-[0em]
-          "
-        >
-          DESIGN PRACTICE
-        </span>
-
-        {/* VISIBLE TITLE */}
-
-        <h2
-          ref={titleRef}
-          aria-label="My creative design practice"
-          className="
-            flex
-            w-max
-            max-w-none
-            flex-col
-            font-sans
-            font-black
-            uppercase
-            whitespace-nowrap
-            text-[4.5cqw]
-            leading-[0.85]
-            tracking-[-0.0em]
-          "
-        >
-          {TITLE_LINES.map((line) => (
-            <span
-              key={line}
-              aria-hidden="true"
-              className="
-                block
-                w-max
-                overflow-hidden
-                whitespace-nowrap
-                -my-[0.08em]
-                py-[0.08em]
-              "
-            >
-              <span data-title-line className="block">
-                {line}
-              </span>
-            </span>
-          ))}
-        </h2>
-
-        {/* PROFILE & APPROACH */}
-
-        <span
-          className="
-            absolute
-            left-[64%]
-            bottom-0
             overflow-hidden
-            whitespace-nowrap
-            font-medium
-            text-[15px]
-            leading-[1.15]
 
-            lg:text-[16px]
+            lg:col-span-1
           "
         >
-          <span ref={profileRef} className="block">
-            Profile &amp; approach
+          <span ref={locationRef} className="block">
+            Oslo, Norway
           </span>
         </span>
 
-        {/* SCROLL */}
+        <span
+          className="
+            col-start-4
+            col-span-6
+            overflow-hidden
+
+            lg:col-start-2
+            lg:col-span-1
+          "
+        >
+          <span ref={profileRef} className="block">
+            My profile and approach
+          </span>
+        </span>
 
         <span
           className="
-            absolute
-            right-0
-            bottom-0
+            col-start-10
+            col-span-3
+            justify-self-end
             overflow-hidden
-            whitespace-nowrap
-            font-medium
-            text-[15px]
-            leading-[1.15]
 
-            lg:text-[16px]
+            lg:col-start-5
+            lg:col-span-1
           "
         >
           <span ref={scrollRef} className="block">

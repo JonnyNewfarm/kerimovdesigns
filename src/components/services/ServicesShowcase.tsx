@@ -134,8 +134,7 @@ export default function ServicesShowcase() {
               md:items-start
               md:min-h-[7.5vw]
 
-              lg:grid-cols-[17%_47%_minmax(0,1fr)]
-              lg:gap-x-0
+lg:grid-cols-[19%_45%_minmax(0,1fr)]              lg:gap-x-0
             `}
           >
             {/* NUMBER */}
